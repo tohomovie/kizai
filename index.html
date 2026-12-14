@@ -46,7 +46,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
   <!-- トップヘッダー -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -146,36 +146,36 @@
       <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs overflow-x-auto custom-scroll">
         <div class="flex items-center gap-1 min-w-max">
           <button type="button" id="staffTab_approvals" onclick="switchTab('approvals')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>仮登録・承認</span>
             <span id="badge_approvals" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">0</span>
           </button>
           <button type="button" id="staffTab_checkout" onclick="switchTab('checkout')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>出庫時チェックリスト</span>
             <span id="badge_checkout" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800">0</span>
           </button>
           <button type="button" id="staffTab_checkin" onclick="switchTab('checkin')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>返却時チェックリスト</span>
             <span id="badge_checkin" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">0</span>
           </button>
           <button type="button" id="staffTab_active" onclick="switchTab('active')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>貸出中・予約</span>
             <span id="badge_active" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-indigo-100 text-indigo-800">0</span>
           </button>
           <button type="button" id="staffTab_calendar" onclick="switchTab('calendar')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>カレンダー</span>
           </button>
           <button type="button" id="staffTab_history" onclick="switchTab('history')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>返却履歴</span>
             <span id="badge_history" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-700">0</span>
           </button>
           <button type="button" id="staffTab_master" onclick="switchTab('master')"
-            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <span>機材マスタ</span>
           </button>
         </div>
@@ -221,12 +221,12 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1">貸出開始日時 <span class="text-rose-600">*</span></label>
             <input type="datetime-local" id="nrStartDate" onchange="refreshNewRentalEquipmentList()"
-              class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">返却予定日時 <span class="text-rose-600">*</span></label>
             <input type="datetime-local" id="nrDueDate" onchange="refreshNewRentalEquipmentList()"
-              class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
@@ -261,11 +261,11 @@
         <div id="editPeriodTargetInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800"></div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">貸出開始日時</label>
-          <input type="datetime-local" id="editPeriodStart" class="w-full h-10 px-3 rounded-xl border border-slate-300" />
+          <input type="datetime-local" id="editPeriodStart" class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300" />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">返却予定日時</label>
-          <input type="datetime-local" id="editPeriodDue" class="w-full h-10 px-3 rounded-xl border border-slate-300" />
+          <input type="datetime-local" id="editPeriodDue" class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300" />
         </div>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
@@ -1786,19 +1786,8 @@ function readPreRegSheet_(sheet) {
       window.scrollTo(0, winScrollY);
     }
 
-    function renderStudentRequestView() {
-      const container = document.getElementById('studentTabContent');
+    function buildStudentRequestEquipmentSectionsHtml() {
       const f = state.stuForm;
-
-      if (!f.startDate || !f.dueDate) {
-        const base = new Date();
-        base.setMinutes(0, 0, 0);
-        base.setHours(base.getHours() + 1);
-        const end = new Date(base.getTime() + 24 * 60 * 60 * 1000);
-        if (!f.startDate) f.startDate = formatDateTimeIsoLocal(base);
-        if (!f.dueDate) f.dueDate = formatDateTimeIsoLocal(end);
-      }
-
       const categories = ['ALL', ...getAllCategories()];
       const catChips = categories
         .map(
@@ -1947,7 +1936,7 @@ function readPreRegSheet_(sheet) {
                     const canAddMore = currentQty < availCount;
 
                     return `
-                      <div class="p-3 pl-5 flex flex-wrap items-center justify-between gap-2 ${
+                      <div class="p-3 pl-3.5 sm:pl-5 flex flex-wrap items-center justify-between gap-2 ${
                         availCount <= 0 && currentQty === 0 ? 'bg-slate-50/80 opacity-65' : 'hover:bg-slate-50'
                       }">
                         <div class="min-w-0 flex-1">
@@ -2020,7 +2009,7 @@ function readPreRegSheet_(sheet) {
                   const canAddMore = it.quantity < availCount;
                   return `
                     <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
-                      <div class="min-w-0 flex-1">
+                      <div class="min-w-[180px] flex-1">
                         <span class="text-xs font-extrabold text-slate-900">${escapeHtml(it.equipmentName)}</span>
                         ${it.equipmentModel ? `<span class="text-xs text-slate-600 ml-1">(${escapeHtml(it.equipmentModel)})</span>` : ''}
                         <span class="text-[11px] font-bold text-slate-500 ml-2">（期間内空き: ${availCount} 台）</span>
@@ -2044,6 +2033,50 @@ function readPreRegSheet_(sheet) {
                 })
                 .join('')}
             </div>`;
+
+      return `
+        <!-- 機材一覧から選択 -->
+        <div class="border-t border-slate-200 pt-3.5 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-800">機材一覧から選択（期間内に空きがある機材のみ追加可能）</span>
+            <input type="text" id="stuEqSearchInput" value="${escapeHtml(f.eqSearch)}"
+              oninput="state.stuForm.eqSearch=this.value;renderWithFocusPreserved(renderStudentRequestView)"
+              placeholder="機材名・型番で検索..."
+              class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">${catChips}</div>
+          <div class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-80 overflow-y-auto custom-scroll" id="stuEqCatalogScroll">
+            ${catalogHtml}
+          </div>
+        </div>
+
+        <!-- 機材の欄の下に選択中の機材を一覧で見れる欄 -->
+        <div class="border-t border-slate-200 pt-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900">選択中の機材一覧</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
+              ${f.items.length} 種類 ／ 合計 ${totalSelectedUnits} 点
+            </span>
+          </div>
+          ${selectedListHtml}
+        </div>
+      `;
+    }
+
+    function renderStudentRequestView() {
+      const container = document.getElementById('studentTabContent');
+      const f = state.stuForm;
+
+      if (!f.startDate || !f.dueDate) {
+        const base = new Date();
+        base.setMinutes(0, 0, 0);
+        base.setHours(base.getHours() + 1);
+        const end = new Date(base.getTime() + 24 * 60 * 60 * 1000);
+        if (!f.startDate) f.startDate = formatDateTimeIsoLocal(base);
+        if (!f.dueDate) f.dueDate = formatDateTimeIsoLocal(end);
+      }
+
+      const equipmentSectionsHtml = buildStudentRequestEquipmentSectionsHtml();
 
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
@@ -2105,14 +2138,18 @@ function readPreRegSheet_(sheet) {
             <div>
               <label class="block font-bold text-slate-700 mb-1">貸出希望日時 <span class="text-rose-600">*</span></label>
               <input type="datetime-local" id="stuFormStart" value="${escapeHtml(f.startDate)}"
-                onchange="handleStudentFormDateChange('startDate', this.value)"
-                class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                oninput="state.stuForm.startDate=this.value"
+                onchange="state.stuForm.startDate=this.value"
+                onblur="handleStudentFormDateChange('startDate', this.value)"
+                class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">返却予定日時 <span class="text-rose-600">*</span></label>
               <input type="datetime-local" id="stuFormDue" value="${escapeHtml(f.dueDate)}"
-                onchange="handleStudentFormDateChange('dueDate', this.value)"
-                class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                oninput="state.stuForm.dueDate=this.value"
+                onchange="state.stuForm.dueDate=this.value"
+                onblur="handleStudentFormDateChange('dueDate', this.value)"
+                class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
 
@@ -2124,30 +2161,8 @@ function readPreRegSheet_(sheet) {
               class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
 
-          <!-- 機材一覧から選択 -->
-          <div class="border-t border-slate-200 pt-3.5 space-y-2.5 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-extrabold text-slate-800">機材一覧から選択（期間内に空きがある機材のみ追加可能）</span>
-              <input type="text" id="stuEqSearchInput" value="${escapeHtml(f.eqSearch)}"
-                oninput="state.stuForm.eqSearch=this.value;renderWithFocusPreserved(renderStudentRequestView)"
-                placeholder="機材名・型番で検索..."
-                class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">${catChips}</div>
-            <div class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-80 overflow-y-auto custom-scroll" id="stuEqCatalogScroll">
-              ${catalogHtml}
-            </div>
-          </div>
-
-          <!-- 機材の欄の下に選択中の機材を一覧で見れる欄 -->
-          <div class="border-t border-slate-200 pt-3.5 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-900">選択中の機材一覧</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
-                ${f.items.length} 種類 ／ 合計 ${totalSelectedUnits} 点
-              </span>
-            </div>
-            ${selectedListHtml}
+          <div id="stuRequestEquipmentSections" class="space-y-4">
+            ${equipmentSectionsHtml}
           </div>
 
           <div class="pt-2 flex justify-end">
@@ -2183,7 +2198,19 @@ function readPreRegSheet_(sheet) {
       if (adjusted) {
         showToast('日時変更に伴い、空き台数を超えていた機材の数量を調整しました', 'warning');
       }
-      renderStudentRequestViewPreservingScroll();
+
+      const sectionsEl = document.getElementById('stuRequestEquipmentSections');
+      if (sectionsEl) {
+        const catalogEl = document.getElementById('stuEqCatalogScroll');
+        const catalogScrollTop = catalogEl ? catalogEl.scrollTop : 0;
+        sectionsEl.innerHTML = buildStudentRequestEquipmentSectionsHtml();
+        const nextCatalogEl = document.getElementById('stuEqCatalogScroll');
+        if (nextCatalogEl) {
+          nextCatalogEl.scrollTop = catalogScrollTop;
+        }
+      } else {
+        renderStudentRequestViewPreservingScroll();
+      }
     }
 
     function updateStudentFormItemQty(eqKey, delta) {
@@ -2510,7 +2537,7 @@ function readPreRegSheet_(sheet) {
       container.innerHTML = `
         ${localWarningHtml}
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
             <label class="text-xs font-extrabold text-slate-700 shrink-0">学籍番号:</label>
             <input type="text" id="stuLookupInput" value="${escapeHtml(state.studentLookupId)}"
               oninput="handleStudentLookupChange(this.value)"
@@ -2518,7 +2545,7 @@ function readPreRegSheet_(sheet) {
               class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 font-mono text-xs" />
           </div>
           <button type="button" onclick="pullFromGasNow(false)"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
             ↻ 最新状態に更新
           </button>
         </div>
@@ -2644,14 +2671,20 @@ function readPreRegSheet_(sheet) {
 
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
             <label class="text-xs font-extrabold text-slate-700 shrink-0">学籍番号:</label>
             <input type="text" id="stuReturnLookupInput" value="${escapeHtml(state.studentLookupId)}"
               oninput="handleStudentLookupChange(this.value)"
               placeholder="例: 2025AB0001"
               class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 font-mono text-xs" />
           </div>
-          <span class="text-[11px] text-slate-500">※ 窓口での最終返却確定は職員が行います</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-slate-500">※ 窓口での最終返却確定は職員が行います</span>
+            <button type="button" onclick="pullFromGasNow(false)"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">
+              ↻ 最新状態に更新
+            </button>
+          </div>
         </div>
         <div class="space-y-3">${bodyHtml}</div>
       `;
@@ -2960,9 +2993,9 @@ function readPreRegSheet_(sheet) {
 
                       return `
                         <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                          <span class="text-[11px] font-bold text-slate-500 w-14">割当 #${slotIdx + 1}:</span>
+                          <span class="text-[11px] font-bold text-slate-500 w-14 shrink-0">割当 #${slotIdx + 1}:</span>
                           <select data-req-id="${escapeHtml(req.id)}" data-item-idx="${itemIdx}" data-slot-idx="${slotIdx}"
-                            class="approval-unit-select flex-1 min-w-[220px] h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                            class="approval-unit-select w-full sm:flex-1 min-w-0 max-w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                             <option value="">-- 割り当てる管理番号を選択 --</option>
                             ${optionsHtml}
                           </select>
@@ -4131,10 +4164,10 @@ function readPreRegSheet_(sheet) {
 
                 return `
                   <div class="flex border-t border-slate-100 hover:bg-slate-50/60" style="min-height: ${rowHeightPx}px;">
-                    <div class="py-2 px-3 sticky left-0 bg-white z-20 border-r border-slate-200 w-[195px] shrink-0 flex flex-col justify-center">
+                    <div class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-20 border-r border-slate-200 w-[130px] sm:w-[195px] shrink-0 flex flex-col justify-center">
                       <div class="flex items-center justify-between gap-1">
                         <span class="font-mono text-[11px] font-black text-indigo-700">${escapeHtml(eq.id)}</span>
-                        <span class="text-[10px] font-bold text-slate-400">${escapeHtml(eq.category)}</span>
+                        <span class="text-[10px] font-bold text-slate-400 truncate">${escapeHtml(eq.category)}</span>
                       </div>
                       <div class="text-xs font-extrabold text-slate-900 truncate" title="${escapeHtml(eq.model || eq.name)}">${escapeHtml(eq.model || eq.name)}</div>
                     </div>
@@ -4152,25 +4185,25 @@ function readPreRegSheet_(sheet) {
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200">◀ 前月</button>
               <span class="text-sm font-black text-slate-900 px-2">${year}年 ${month + 1}月</span>
               <button type="button" onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200">翌月 ▶</button>
               <button type="button" onclick="resetCalendarToCurrentMonth()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600">今月</button>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select onchange="state.calendarHistoryFilter=this.value;renderCalendarView()" class="h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <select onchange="state.calendarHistoryFilter=this.value;renderCalendarView()" class="w-full sm:w-auto h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                 <option value="ALL" ${state.calendarHistoryFilter === 'ALL' ? 'selected' : ''}>表示: すべて（貸出・予約・返却済）</option>
                 <option value="active" ${state.calendarHistoryFilter === 'active' ? 'selected' : ''}>表示: 貸出中・予約・出庫待ちのみ</option>
                 <option value="returned" ${state.calendarHistoryFilter === 'returned' ? 'selected' : ''}>表示: 返却済履歴のみ</option>
               </select>
-              <select onchange="state.calendarCategory=this.value;renderCalendarView()" class="h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <select onchange="state.calendarCategory=this.value;renderCalendarView()" class="w-full sm:w-auto h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                 ${catOptions}
               </select>
               <input type="text" id="calSearchInput" value="${escapeHtml(state.calendarSearch)}"
                 oninput="state.calendarSearch=this.value;renderWithFocusPreserved(renderCalendarView)"
                 placeholder="機材名・ID・貸出人で検索..."
-                class="w-48 h-9 px-3 rounded-xl border border-slate-300 text-xs" />
+                class="w-full sm:w-48 h-9 px-3 rounded-xl border border-slate-300 text-xs" />
               <button type="button" onclick="syncCalendarWithSheet()"
                 class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs shrink-0">
                 ↻ シートと同期
@@ -4194,8 +4227,8 @@ function readPreRegSheet_(sheet) {
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto custom-scroll shadow-2xs">
           <div class="min-w-max">
             <div class="flex bg-slate-50 border-b border-slate-200">
-              <div class="py-2 px-3 text-left sticky left-0 bg-slate-50 z-20 border-r border-slate-200 font-extrabold text-slate-700 text-xs w-[195px] shrink-0">
-                機材（情報ありのみ表示）
+              <div class="py-2 px-2.5 sm:px-3 text-left sticky left-0 bg-slate-50 z-20 border-r border-slate-200 font-extrabold text-slate-700 text-xs w-[130px] sm:w-[195px] shrink-0 truncate">
+                機材（情報ありのみ）
               </div>
               <div class="grid flex-1" style="min-width: ${daysInMonth * 32}px; grid-template-columns: repeat(${daysInMonth}, minmax(32px, 1fr));">
                 ${dayHeadersHtml}
