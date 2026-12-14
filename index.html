@@ -490,6 +490,14 @@
       return String(val).replace(/\s+/g, ' ').trim();
     }
 
+    function normalizeStudentId(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0))
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -803,7 +811,103 @@
       }, 0);
     }
 
+    // 「出庫機材」「返却履歴」の preRegId から承認済・完了済の申請情報と割り当て番号を自動復元する
+    function syncPreRegistrationsFromRentals() {
+      const byPreRegId = new Map();
+      state.rentals.forEach((r) => {
+        const pid = normalizeText(r.preRegId);
+        if (!pid) return;
+        if (!byPreRegId.has(pid)) {
+          byPreRegId.set(pid, []);
+        }
+        byPreRegId.get(pid).push(r);
+      });
+
+      byPreRegId.forEach((rList, pid) => {
+        const existingIdx = state.preRegistrations.findIndex((p) => p.id === pid);
+        const existing = existingIdx >= 0 ? state.preRegistrations[existingIdx] : null;
+        const existingUnitsMap = new Map();
+        if (existing && Array.isArray(existing.assignedUnits)) {
+          existing.assignedUnits.forEach((u) => {
+            if (u.syncId) existingUnitsMap.set(u.syncId, u);
+          });
+        }
+
+        const assignedUnits = rList.map((r) => {
+          const prevU = existingUnitsMap.get(r.syncId);
+          const isReturned = r.status === 'returned' || Boolean(r.checkedIn);
+          const isCheckedOut = Boolean(r.checkoutConfirmed) || isReturned;
+          return {
+            syncId: r.syncId,
+            equipmentId: r.equipmentId || BULK_ID_LABEL,
+            equipmentName: r.equipmentName || '',
+            equipmentModel: r.equipmentModel || '',
+            quantity: Math.max(1, Number(r.quantity || 1)),
+            checkedOut: isCheckedOut ? true : Boolean(prevU && prevU.checkedOut),
+            checkoutConfirmed: isCheckedOut,
+            checkedIn: isReturned ? true : Boolean(prevU && prevU.checkedIn),
+            checkedInAt: r.returnedDate || (prevU && prevU.checkedInAt) || '',
+          };
+        });
+
+        const allReturned = rList.every((r) => r.status === 'returned' || Boolean(r.checkedIn));
+        const derivedStatus = allReturned ? 'completed' : 'approved';
+
+        const firstR = rList[0];
+        const borrowerParts = normalizeText(firstR.borrower).split(' ');
+        const parsedStudentId = borrowerParts[0] || '';
+        const parsedStudentName = borrowerParts.slice(1).join(' ') || parsedStudentId;
+
+        const itemAggMap = new Map();
+        assignedUnits.forEach((u) => {
+          const k = `${u.equipmentName}||${u.equipmentModel}`;
+          if (!itemAggMap.has(k)) {
+            itemAggMap.set(k, {
+              equipmentName: u.equipmentName,
+              equipmentModel: u.equipmentModel,
+              quantity: 0,
+            });
+          }
+          itemAggMap.get(k).quantity += u.quantity;
+        });
+        const derivedItems = Array.from(itemAggMap.values());
+
+        if (existing) {
+          existing.status = derivedStatus;
+          existing.studentId = existing.studentId || parsedStudentId;
+          existing.studentName = existing.studentName || parsedStudentName;
+          existing.purpose = firstR.note || existing.purpose;
+          existing.startDate = firstR.startDate || existing.startDate;
+          existing.dueDate = firstR.dueDate || existing.dueDate;
+          if (!Array.isArray(existing.items) || existing.items.length === 0) {
+            existing.items = derivedItems;
+          }
+          existing.assignedUnits = assignedUnits;
+        } else {
+          state.preRegistrations.push(
+            normalizePreRegRecord({
+              id: pid,
+              status: derivedStatus,
+              studentId: parsedStudentId,
+              studentName: parsedStudentName,
+              department: '',
+              grade: '',
+              purpose: firstR.note || '機材貸出',
+              startDate: firstR.startDate || '',
+              dueDate: firstR.dueDate || '',
+              note: '',
+              staffComment: '',
+              createdAt: firstR.startDate || formatDateTimeIsoLocal(new Date()),
+              items: derivedItems,
+              assignedUnits,
+            })
+          );
+        }
+      });
+    }
+
     function reconcileEquipmentIdsAndStatus(save = false) {
+      syncPreRegistrationsFromRentals();
       state.preRegistrations.forEach((req) => {
         if (req.status !== 'approved' && req.status !== 'completed') return;
         const units = req.assignedUnits || [];
@@ -1585,6 +1689,9 @@ function readPreRegSheet_(sheet) {
     function switchStudentTab(tabKey) {
       state.studentTab = tabKey;
       renderStudentView();
+      if (state.gasUrl && (tabKey === 'status' || tabKey === 'returnCheck')) {
+        pullFromGasNow(true);
+      }
     }
 
     function switchTab(tabKey) {
@@ -1615,9 +1722,9 @@ function readPreRegSheet_(sheet) {
     }
 
     function updateStudentBadges() {
-      const sid = normalizeText(state.studentLookupId);
+      const sid = normalizeStudentId(state.studentLookupId).toLowerCase();
       const myReqs = sid
-        ? state.preRegistrations.filter((r) => normalizeText(r.studentId).toLowerCase() === sid.toLowerCase())
+        ? state.preRegistrations.filter((r) => normalizeStudentId(r.studentId).toLowerCase() === sid)
         : [];
       const statusReqs = myReqs.filter((r) => r.status !== 'completed' && !isStudentPreRegCheckedOut(r));
       const activeReturnReqs = myReqs.filter((r) => isStudentPreRegCheckedOut(r));
@@ -2279,7 +2386,7 @@ function readPreRegSheet_(sheet) {
     }
 
     function handleStudentLookupChange(val) {
-      state.studentLookupId = normalizeText(val);
+      state.studentLookupId = normalizeStudentId(val);
       try {
         localStorage.setItem(STORAGE_KEYS.STUDENT_ID, state.studentLookupId);
       } catch (e) {}
@@ -2288,20 +2395,35 @@ function readPreRegSheet_(sheet) {
 
     function renderStudentStatusView() {
       const container = document.getElementById('studentTabContent');
-      const sid = normalizeText(state.studentLookupId);
-      const myReqs = sid
-        ? state.preRegistrations.filter(
-            (r) =>
-              normalizeText(r.studentId).toLowerCase() === sid.toLowerCase() &&
-              r.status !== 'completed' &&
-              !isStudentPreRegCheckedOut(r)
-          )
+      const sid = normalizeStudentId(state.studentLookupId);
+      const sidLower = sid.toLowerCase();
+      const myAllReqs = sidLower
+        ? state.preRegistrations.filter((r) => normalizeStudentId(r.studentId).toLowerCase() === sidLower)
         : [];
+      const myReqs = myAllReqs.filter((r) => r.status !== 'completed' && !isStudentPreRegCheckedOut(r));
+      const checkedOutCount = myAllReqs.filter((r) => isStudentPreRegCheckedOut(r)).length;
+
+      const localWarningHtml = !state.gasUrl
+        ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-bold">
+            ※ 現在「ローカル保存モード」のため、別の端末（職員PCなど）での承認結果は自動反映されません。公開運用時は HTML 内の <code class="font-mono bg-amber-100 px-1 rounded">DEFAULT_GAS_URL</code> にGAS URLを設定してください。
+          </div>`
+        : '';
+
+      const checkedOutNoticeHtml =
+        sid && checkedOutCount > 0
+          ? `<div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-extrabold text-indigo-900">現在出庫済（貸出中）の機材が ${checkedOutCount} 件あります（割り当てID・返却前確認は「3. 使用後・返却前確認」で確認できます）</span>
+              <button type="button" onclick="switchStudentTab('returnCheck')"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white">
+                貸出中の割り当てIDを見る →
+              </button>
+            </div>`
+          : '';
 
       const listHtml = !sid
         ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">学籍番号を入力すると申請状況と割り当て機材IDが表示されます</div>`
         : myReqs.length === 0
-        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">該当する学籍番号（${escapeHtml(sid)}）の申請中・貸出予定はありません（貸出中・返却完了履歴は「3. 使用後・返却前確認」を確認してください）</div>`
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">該当する学籍番号（${escapeHtml(sid)}）の承認待ち・受取待ち申請はありません${checkedOutCount > 0 ? '（貸出中の機材は上のボタンまたは「3. 使用後・返却前確認」で確認できます）' : ''}</div>`
         : myReqs
             .map((req) => {
               const stMap = {
@@ -2386,6 +2508,7 @@ function readPreRegSheet_(sheet) {
             .join('');
 
       container.innerHTML = `
+        ${localWarningHtml}
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-1 min-w-[240px]">
             <label class="text-xs font-extrabold text-slate-700 shrink-0">学籍番号:</label>
@@ -2399,18 +2522,20 @@ function readPreRegSheet_(sheet) {
             ↻ 最新状態に更新
           </button>
         </div>
+        ${checkedOutNoticeHtml}
         <div class="space-y-3">${listHtml}</div>
       `;
     }
 
     function renderStudentReturnCheckView() {
       const container = document.getElementById('studentTabContent');
-      const sid = normalizeText(state.studentLookupId);
-      const activeReqs = sid
+      const sid = normalizeStudentId(state.studentLookupId);
+      const sidLower = sid.toLowerCase();
+      const activeReqs = sidLower
         ? state.preRegistrations
             .filter(
               (r) =>
-                normalizeText(r.studentId).toLowerCase() === sid.toLowerCase() &&
+                normalizeStudentId(r.studentId).toLowerCase() === sidLower &&
                 (isStudentPreRegCheckedOut(r) || r.status === 'completed')
             )
             .sort((a, b) => {
@@ -4872,6 +4997,7 @@ function readPreRegSheet_(sheet) {
     // =========================================================================
     function initApp() {
       loadLocalData();
+      reconcileEquipmentIdsAndStatus(false);
 
       // URLパラメータ ?role=staff の有無を判定して初期画面と切替スイッチの表示を制御
       const urlParams = new URLSearchParams(window.location.search);
