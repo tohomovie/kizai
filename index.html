@@ -51,12 +51,12 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- システムタイトル & 同期ステータス -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shadow-xs shrink-0">
           機
         </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">専門学校 機材貸し出しシステム</h1>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">専門学校 機材貸し出しシステム</h1>
           <div class="flex flex-wrap items-center gap-2 mt-0.5">
             <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
               <span class="w-2 h-2 rounded-full bg-slate-400"></span>ローカル保存モード
@@ -140,7 +140,7 @@
     <!-- ==================== 職員モード ==================== -->
     <div id="staffModeContainer" class="hidden space-y-4">
       <!-- KPIサマリーバー -->
-      <div id="staffKpiBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+      <div id="staffKpiBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
 
       <!-- 職員用ナビゲーションタブ -->
       <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs overflow-x-auto custom-scroll">
@@ -220,21 +220,23 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">貸出開始日時 <span class="text-rose-600">*</span></label>
-            <div id="nrStartDatePickerWrap"></div>
+            <input type="datetime-local" id="nrStartDate" onchange="refreshNewRentalEquipmentList()"
+              class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">返却予定日時 <span class="text-rose-600">*</span></label>
-            <div id="nrDueDatePickerWrap"></div>
+            <input type="datetime-local" id="nrDueDate" onchange="refreshNewRentalEquipmentList()"
+              class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
         <div class="border-t border-slate-200 pt-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-extrabold text-slate-800">貸出機材の選択（機材名ジャンルをダブルクリックで展開）</span>
+            <span class="font-extrabold text-slate-800">貸出機材の選択（期間内の空き状況を自動判定）</span>
             <input type="text" id="nrEqSearch" oninput="refreshNewRentalEquipmentList()" placeholder="機材名・型番・IDで絞り込み..."
               class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <div id="nrEquipmentList" class="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-64 overflow-y-auto custom-scroll"></div>
+          <div id="nrEquipmentList" class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
       </div>
       <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
@@ -249,8 +251,8 @@
 
   <!-- 貸出期間編集モーダル -->
   <div id="editPeriodModal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-2xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full shadow-xl overflow-visible">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50 rounded-t-2xl">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <h3 class="text-sm font-extrabold text-slate-900">貸出・返却予定日時の変更</h3>
         <button type="button" onclick="closeEditPeriodModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
       </div>
@@ -259,14 +261,14 @@
         <div id="editPeriodTargetInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800"></div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">貸出開始日時</label>
-          <div id="editPeriodStartPickerWrap"></div>
+          <input type="datetime-local" id="editPeriodStart" class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300" />
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">返却予定日時</label>
-          <div id="editPeriodDuePickerWrap"></div>
+          <input type="datetime-local" id="editPeriodDue" class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300" />
         </div>
       </div>
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 rounded-b-2xl">
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
         <button type="button" onclick="closeEditPeriodModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 text-slate-700">キャンセル</button>
         <button type="button" onclick="saveEditedRentalPeriod()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white">変更を保存</button>
       </div>
@@ -355,7 +357,7 @@
           <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/...../exec"
             class="w-full h-10 px-3 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <p class="text-[11px] text-slate-500 mt-1">
-            ※ 同期シート：「仮登録・出庫機材」「返却履歴」「機材マスタ」の3シートへ差分更新のみを行います（「仮登録・出庫機材」シート上で状態が遷移し、返却完了時に「返却履歴」へ移動します）。
+            ※ 同期シート：「仮登録」「出庫機材」「返却履歴」「機材マスタ」の4シートへ差分更新のみを行います（仮登録シートは承認され次第自動削除されます）。
           </p>
         </div>
 
@@ -406,7 +408,7 @@
 
     // GitHub Pages 等で公開する際、学生端末でも初期設定不要でスプレッドシート同期を行う場合は
     // 下記のシングルクォーテーション内に GAS の本番デプロイURL（https://script.google.com/.../exec）を貼り付けてください。
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby_bzJPVnjy5bkxpGbMOa2ZHnJ2LncDJHS9ZnC_Aq_lzwai5DURkkWElgYMSB6z37iL/exec';
+    const DEFAULT_GAS_URL = '';
 
     const BULK_ID_LABEL = '数量管理';
     const nowInit = new Date();
@@ -436,7 +438,6 @@
         items: [], // [{ eqKey, equipmentId, equipmentName, equipmentModel, quantity }]
         eqSearch: '',
         eqCategory: 'ALL',
-        expandedEqNames: {},
       },
 
       // 職員側検索・フィルタ・開閉状態
@@ -482,7 +483,7 @@
     let diffPushTimer = null;
 
     // =========================================================================
-    // 2. ユーティリティ関数（文字列・日本式日時・ID・モーダル・トースト）
+    // 2. ユーティリティ関数（文字列・日時・ID・モーダル・トースト）
     // =========================================================================
     function normalizeText(val) {
       if (val === null || val === undefined) return '';
@@ -523,13 +524,54 @@
     function parseDateTime(val) {
       if (!val) return null;
       if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
-      const str = String(val).trim();
+      if (typeof val === 'number') {
+        const dNum = new Date(val);
+        return isNaN(dNum.getTime()) ? null : dNum;
+      }
+      const str = String(val)
+        .replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0))
+        .replace(/：/g, ':')
+        .replace(/／/g, '/')
+        .trim();
       if (!str) return null;
-      const normalized = str.replace(/\//g, '-').replace(' ', 'T');
-      const d = new Date(normalized);
-      return isNaN(d.getTime()) ? null : d;
+
+      // タイムゾーン指定（Z や +09:00）付きのISO文字列は標準パースに任せる
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.test(str)) {
+        const dIso = new Date(str);
+        return isNaN(dIso.getTime()) ? null : dIso;
+      }
+
+      // 日本形式・スラッシュ形式・ハイフン形式（例: 2026/12/14 16:00, 2026-12-14T16:00, 2026年12月14日 16:00）
+      const m = str.match(
+        /^(\d{4})[\/\-\年](\d{1,2})[\/\-\月](\d{1,2})日?(?:[T\s]+(\d{1,2})[:\時](\d{1,2})(?:[:\分](\d{1,2}))?)?/
+      );
+      if (m) {
+        const yyyy = Number(m[1]);
+        const mm = Number(m[2]) - 1;
+        const dd = Number(m[3]);
+        const hh = m[4] !== undefined ? Number(m[4]) : 0;
+        const min = m[5] !== undefined ? Number(m[5]) : 0;
+        const ss = m[6] !== undefined ? Number(m[6]) : 0;
+        const dLocal = new Date(yyyy, mm, dd, hh, min, ss);
+        return isNaN(dLocal.getTime()) ? null : dLocal;
+      }
+
+      // GASのDate.toString()形式（例: Mon Dec 14 2026 16:00:00 GMT+0900）など
+      const dFallback = new Date(str);
+      return isNaN(dFallback.getTime()) ? null : dFallback;
     }
 
+    function formatDateTimeIsoLocal(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+    }
+
+    // 日本形式の日時表示（例: 2026/12/14 16:00）
     function formatDateTimeDisplay(val) {
       const d = parseDateTime(val);
       if (!d) return val ? String(val) : '-';
@@ -539,11 +581,6 @@
       const hh = String(d.getHours()).padStart(2, '0');
       const min = String(d.getMinutes()).padStart(2, '0');
       return `${yyyy}/${mm}/${dd} ${hh}:${min}`;
-    }
-
-    function formatDateTimeIsoLocal(dateObj) {
-      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
-      return formatDateTimeDisplay(d);
     }
 
     function isPeriodOverlapping(aStart, aEnd, bStart, bEnd) {
@@ -563,230 +600,6 @@
       if (s && now.getTime() < s.getTime()) return 'scheduled';
       return 'active';
     }
-
-    // =========================================================================
-    // 2.5 日本式日時ピッカー（2026/12/14 16:00 形式・☑完了ボタンで閉じる）
-    // =========================================================================
-    const jpPickerRegistry = {};
-    let activeJpPickerId = null;
-
-    function renderJpDateTimeField(pickerId, currentValue, onChangeCallbackName) {
-      const dt = parseDateTime(currentValue) || new Date();
-      const formatted = formatDateTimeDisplay(dt);
-      const prev = jpPickerRegistry[pickerId];
-      jpPickerRegistry[pickerId] = {
-        value: formatted,
-        viewYear: prev && activeJpPickerId === pickerId ? prev.viewYear : dt.getFullYear(),
-        viewMonth: prev && activeJpPickerId === pickerId ? prev.viewMonth : dt.getMonth(),
-        onChangeName: onChangeCallbackName || '',
-      };
-
-      const isOpen = activeJpPickerId === pickerId;
-      return `
-        <div class="relative" id="jpPickerContainer_${escapeHtml(pickerId)}" onclick="event.stopPropagation()">
-          <button type="button" onclick="event.stopPropagation();toggleJpDateTimePicker('${escapeJsAttr(pickerId)}')"
-            class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white hover:border-indigo-400 text-left font-mono text-xs font-bold text-slate-900 flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <span id="jpPickerDisplay_${escapeHtml(pickerId)}">${escapeHtml(formatted)}</span>
-            <span class="text-slate-400 text-[11px]">📅</span>
-          </button>
-          <div id="jpPickerPopup_${escapeHtml(pickerId)}" onclick="event.stopPropagation()"
-            class="${isOpen ? '' : 'hidden'} absolute left-0 mt-1.5 z-50 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 text-xs">
-            ${isOpen ? buildJpDateTimePopupInnerHtml(pickerId) : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    function buildJpDateTimePopupInnerHtml(pickerId) {
-      const info = jpPickerRegistry[pickerId];
-      if (!info) return '';
-      const dt = parseDateTime(info.value) || new Date();
-      const y = info.viewYear;
-      const m = info.viewMonth;
-      const firstDow = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-
-      const selY = dt.getFullYear();
-      const selM = dt.getMonth();
-      const selD = dt.getDate();
-      const selH = dt.getHours();
-      const selMin = dt.getMinutes();
-
-      const weekLabels = ['日', '月', '火', '水', '木', '金', '土']
-        .map((w, idx) => `<div class="text-center text-[10px] font-extrabold py-1 ${idx === 0 ? 'text-rose-500' : idx === 6 ? 'text-blue-500' : 'text-slate-400'}">${w}</div>`)
-        .join('');
-
-      let cellsHtml = '';
-      for (let i = 0; i < firstDow; i++) {
-        cellsHtml += `<div></div>`;
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const isSelected = y === selY && m === selM && d === selD;
-        cellsHtml += `
-          <button type="button" onclick="event.stopPropagation();selectJpPickerDay('${escapeJsAttr(pickerId)}', ${d})"
-            class="h-7 rounded-lg text-[11px] font-extrabold transition ${
-              isSelected
-                ? 'bg-indigo-600 text-white shadow-2xs'
-                : 'hover:bg-indigo-50 text-slate-700'
-            }">
-            ${d}
-          </button>
-        `;
-      }
-
-      const hourOptions = Array.from({ length: 24 }, (_, h) => {
-        const hh = String(h).padStart(2, '0');
-        return `<option value="${h}" ${h === selH ? 'selected' : ''}>${hh}時</option>`;
-      }).join('');
-
-      const minuteOptions = Array.from({ length: 12 }, (_, idx) => {
-        const min = idx * 5;
-        const mm = String(min).padStart(2, '0');
-        return `<option value="${min}" ${min === selMin ? 'selected' : ''}>${mm}分</option>`;
-      }).join('');
-      const hasExactMin = selMin % 5 === 0;
-      const extraMinOption = hasExactMin
-        ? ''
-        : `<option value="${selMin}" selected>${String(selMin).padStart(2, '0')}分</option>`;
-
-      return `
-        <div onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between mb-2">
-            <button type="button" onclick="event.stopPropagation();changeJpPickerMonth('${escapeJsAttr(pickerId)}', -1)"
-              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">◀</button>
-            <span class="font-extrabold text-slate-900">${y}年 ${m + 1}月</span>
-            <button type="button" onclick="event.stopPropagation();changeJpPickerMonth('${escapeJsAttr(pickerId)}', 1)"
-              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-700">▶</button>
-          </div>
-          <div class="grid grid-cols-7 gap-0.5 mb-2">
-            ${weekLabels}
-            ${cellsHtml}
-          </div>
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1">
-              <select onclick="event.stopPropagation()" onchange="event.stopPropagation();selectJpPickerTime('${escapeJsAttr(pickerId)}', this.value, ${selMin})"
-                class="h-8 px-1.5 rounded-lg border border-slate-300 font-mono text-xs font-bold bg-white">
-                ${hourOptions}
-              </select>
-              <span class="font-bold text-slate-500">:</span>
-              <select onclick="event.stopPropagation()" onchange="event.stopPropagation();selectJpPickerTime('${escapeJsAttr(pickerId)}', ${selH}, this.value)"
-                class="h-8 px-1.5 rounded-lg border border-slate-300 font-mono text-xs font-bold bg-white">
-                ${extraMinOption}${minuteOptions}
-              </select>
-            </div>
-            <button type="button" onclick="event.stopPropagation();closeJpDateTimePicker()"
-              class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-2xs">
-              ☑ 完了
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleJpDateTimePicker(pickerId) {
-      if (activeJpPickerId === pickerId) {
-        closeJpDateTimePicker();
-        return;
-      }
-      closeJpDateTimePicker();
-      const info = jpPickerRegistry[pickerId];
-      if (!info) return;
-      const dt = parseDateTime(info.value) || new Date();
-      info.viewYear = dt.getFullYear();
-      info.viewMonth = dt.getMonth();
-      activeJpPickerId = pickerId;
-
-      const popupEl = document.getElementById(`jpPickerPopup_${pickerId}`);
-      if (popupEl) {
-        popupEl.innerHTML = buildJpDateTimePopupInnerHtml(pickerId);
-        popupEl.classList.remove('hidden');
-      }
-    }
-
-    function closeJpDateTimePicker() {
-      if (!activeJpPickerId) return;
-      const prevId = activeJpPickerId;
-      activeJpPickerId = null;
-      const popupEl = document.getElementById(`jpPickerPopup_${prevId}`);
-      if (popupEl) {
-        popupEl.classList.add('hidden');
-      }
-    }
-
-    function changeJpPickerMonth(pickerId, delta) {
-      const info = jpPickerRegistry[pickerId];
-      if (!info) return;
-      let m = info.viewMonth + delta;
-      let y = info.viewYear;
-      if (m < 0) {
-        m = 11;
-        y -= 1;
-      } else if (m > 11) {
-        m = 0;
-        y += 1;
-      }
-      info.viewYear = y;
-      info.viewMonth = m;
-      const popupEl = document.getElementById(`jpPickerPopup_${pickerId}`);
-      if (popupEl) {
-        popupEl.innerHTML = buildJpDateTimePopupInnerHtml(pickerId);
-      }
-    }
-
-    function applyJpPickerValueUpdate(pickerId, nextDateObj) {
-      const info = jpPickerRegistry[pickerId];
-      if (!info) return;
-      const formatted = formatDateTimeDisplay(nextDateObj);
-      info.value = formatted;
-
-      const dispEl = document.getElementById(`jpPickerDisplay_${pickerId}`);
-      if (dispEl) dispEl.textContent = formatted;
-
-      const popupEl = document.getElementById(`jpPickerPopup_${pickerId}`);
-      if (popupEl && activeJpPickerId === pickerId) {
-        popupEl.innerHTML = buildJpDateTimePopupInnerHtml(pickerId);
-      }
-
-      if (info.onChangeName && typeof window[info.onChangeName] === 'function') {
-        window[info.onChangeName](formatted);
-      }
-    }
-
-    function selectJpPickerDay(pickerId, day) {
-      const info = jpPickerRegistry[pickerId];
-      if (!info) return;
-      const prevDt = parseDateTime(info.value) || new Date();
-      const nextDt = new Date(info.viewYear, info.viewMonth, day, prevDt.getHours(), prevDt.getMinutes(), 0, 0);
-      applyJpPickerValueUpdate(pickerId, nextDt);
-    }
-
-    function selectJpPickerTime(pickerId, hourVal, minVal) {
-      const info = jpPickerRegistry[pickerId];
-      if (!info) return;
-      const prevDt = parseDateTime(info.value) || new Date();
-      const nextDt = new Date(
-        prevDt.getFullYear(),
-        prevDt.getMonth(),
-        prevDt.getDate(),
-        Number(hourVal),
-        Number(minVal),
-        0,
-        0
-      );
-      applyJpPickerValueUpdate(pickerId, nextDt);
-    }
-
-    function getJpPickerValue(pickerId) {
-      return jpPickerRegistry[pickerId] ? jpPickerRegistry[pickerId].value : '';
-    }
-
-    // ポップアップの外側をタップ・クリックしたときだけ閉じる
-    document.addEventListener('click', (e) => {
-      if (!activeJpPickerId) return;
-      const container = document.getElementById(`jpPickerContainer_${activeJpPickerId}`);
-      if (container && container.contains(e.target)) return;
-      closeJpDateTimePicker();
-    });
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
@@ -898,9 +711,9 @@
         equipmentModel: normalizeText(raw.equipmentModel),
         quantity: Math.max(1, Number(raw.quantity || 1)),
         borrower: normalizeText(raw.borrower),
-        startDate: raw.startDate ? formatDateTimeDisplay(raw.startDate) : '',
-        dueDate: raw.dueDate ? formatDateTimeDisplay(raw.dueDate) : '',
-        returnedDate: raw.returnedDate ? formatDateTimeDisplay(raw.returnedDate) : '',
+        startDate: raw.startDate || '',
+        dueDate: raw.dueDate || '',
+        returnedDate: raw.returnedDate || '',
         note: normalizeText(raw.note),
         preRegId: normalizeText(raw.preRegId),
         checkoutConfirmed: Boolean(raw.checkoutConfirmed),
@@ -912,16 +725,16 @@
       return {
         id: normalizeText(raw.id) || generateId('REQ'),
         status: normalizeText(raw.status) || 'pending', // 'pending' | 'approved' | 'rejected' | 'completed'
-        studentId: normalizeText(raw.studentId),
+        studentId: normalizeStudentId(raw.studentId),
         studentName: normalizeText(raw.studentName),
         department: normalizeText(raw.department),
         grade: normalizeText(raw.grade) || '1年',
         purpose: normalizeText(raw.purpose),
-        startDate: raw.startDate ? formatDateTimeDisplay(raw.startDate) : '',
-        dueDate: raw.dueDate ? formatDateTimeDisplay(raw.dueDate) : '',
+        startDate: raw.startDate || '',
+        dueDate: raw.dueDate || '',
         note: normalizeText(raw.note),
         staffComment: normalizeText(raw.staffComment),
-        createdAt: raw.createdAt ? formatDateTimeDisplay(raw.createdAt) : formatDateTimeDisplay(new Date()),
+        createdAt: raw.createdAt || formatDateTimeIsoLocal(new Date()),
         items: Array.isArray(raw.items) ? raw.items : [],
         assignedUnits: Array.isArray(raw.assignedUnits) ? raw.assignedUnits : [],
       };
@@ -943,8 +756,8 @@
 
     function getDefaultSamplePreRegs() {
       const now = new Date();
-      const s = formatDateTimeDisplay(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0));
-      const d = formatDateTimeDisplay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 17, 0));
+      const s = formatDateTimeIsoLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0));
+      const d = formatDateTimeIsoLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 17, 0));
       return [
         normalizePreRegRecord({
           id: 'REQ-SAMPLE-01',
@@ -985,7 +798,7 @@
     }
 
     // =========================================================================
-    // 4. 在庫・期間重複判定ロジック
+    // 4. 在庫・期間重複判定 & 承認済みデータ復元ロジック
     // =========================================================================
     function getUnitBookedInfoForPeriod(eq, startDate, dueDate, excludePreRegId = '') {
       if (eq.status !== '利用可能') {
@@ -1029,94 +842,91 @@
       }, 0);
     }
 
-    function syncPreRegistrationsFromRentals() {
+    function splitBorrowerToStudentIdAndName(borrowerStr) {
+      const clean = normalizeText(borrowerStr);
+      if (!clean) return { studentId: '', studentName: '' };
+      const parts = clean.split(' ');
+      if (parts.length >= 2) {
+        return {
+          studentId: normalizeStudentId(parts[0]),
+          studentName: parts.slice(1).join(' '),
+        };
+      }
+      return {
+        studentId: normalizeStudentId(clean),
+        studentName: clean,
+      };
+    }
+
+    function synthesizeApprovedPreRegsFromRentals() {
       const byPreRegId = new Map();
       state.rentals.forEach((r) => {
-        const pid = normalizeText(r.preRegId);
-        if (!pid) return;
-        if (!byPreRegId.has(pid)) {
-          byPreRegId.set(pid, []);
+        if (!r.preRegId) return;
+        if (!byPreRegId.has(r.preRegId)) {
+          byPreRegId.set(r.preRegId, []);
         }
-        byPreRegId.get(pid).push(r);
+        byPreRegId.get(r.preRegId).push(r);
       });
 
-      byPreRegId.forEach((rList, pid) => {
-        const existingIdx = state.preRegistrations.findIndex((p) => p.id === pid);
-        const existing = existingIdx >= 0 ? state.preRegistrations[existingIdx] : null;
-        const existingUnitsMap = new Map();
-        if (existing && Array.isArray(existing.assignedUnits)) {
-          existing.assignedUnits.forEach((u) => {
-            if (u.syncId) existingUnitsMap.set(u.syncId, u);
-          });
-        }
+      byPreRegId.forEach((groupRentals, preRegId) => {
+        const first = groupRentals[0];
+        const parsedBorrower = splitBorrowerToStudentIdAndName(first.borrower);
+        const allReturned = groupRentals.every((r) => r.status === 'returned');
 
-        const assignedUnits = rList.map((r) => {
-          const prevU = existingUnitsMap.get(r.syncId);
-          const isReturned = r.status === 'returned' || Boolean(r.checkedIn);
-          const isCheckedOut = Boolean(r.checkoutConfirmed) || isReturned;
-          return {
-            syncId: r.syncId,
-            equipmentId: r.equipmentId || BULK_ID_LABEL,
-            equipmentName: r.equipmentName || '',
-            equipmentModel: r.equipmentModel || '',
-            quantity: Math.max(1, Number(r.quantity || 1)),
-            checkedOut: isCheckedOut ? true : Boolean(prevU && prevU.checkedOut),
-            checkoutConfirmed: isCheckedOut,
-            checkedIn: isReturned ? true : Boolean(prevU && prevU.checkedIn),
-            checkedInAt: r.returnedDate || (prevU && prevU.checkedInAt) || '',
-          };
-        });
+        const rebuiltUnits = groupRentals.map((r) => ({
+          syncId: r.syncId,
+          equipmentId: r.equipmentId,
+          equipmentName: r.equipmentName,
+          equipmentModel: r.equipmentModel,
+          quantity: r.quantity || 1,
+          checkedOut: Boolean(r.checkoutConfirmed || r.status === 'returned'),
+          checkoutConfirmed: Boolean(r.checkoutConfirmed || r.status === 'returned'),
+          checkedIn: Boolean(r.status === 'returned'),
+          checkedInAt: r.returnedDate || '',
+        }));
 
-        const allReturned = rList.every((r) => r.status === 'returned' || Boolean(r.checkedIn));
-        const derivedStatus = allReturned ? 'completed' : 'approved';
-
-        const firstR = rList[0];
-        const borrowerParts = normalizeText(firstR.borrower).split(' ');
-        const parsedStudentId = borrowerParts[0] || '';
-        const parsedStudentName = borrowerParts.slice(1).join(' ') || parsedStudentId;
-
-        const itemAggMap = new Map();
-        assignedUnits.forEach((u) => {
-          const k = `${u.equipmentName}||${u.equipmentModel}`;
-          if (!itemAggMap.has(k)) {
-            itemAggMap.set(k, {
-              equipmentName: u.equipmentName,
-              equipmentModel: u.equipmentModel,
+        const itemsMap = new Map();
+        groupRentals.forEach((r) => {
+          const ik = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}`;
+          if (!itemsMap.has(ik)) {
+            itemsMap.set(ik, {
+              equipmentName: r.equipmentName,
+              equipmentModel: r.equipmentModel || '',
               quantity: 0,
             });
           }
-          itemAggMap.get(k).quantity += u.quantity;
+          itemsMap.get(ik).quantity += Number(r.quantity || 1);
         });
-        const derivedItems = Array.from(itemAggMap.values());
 
-        if (existing) {
-          existing.status = derivedStatus;
-          existing.studentId = existing.studentId || parsedStudentId;
-          existing.studentName = existing.studentName || parsedStudentName;
-          existing.purpose = firstR.note || existing.purpose;
-          existing.startDate = firstR.startDate || existing.startDate;
-          existing.dueDate = firstR.dueDate || existing.dueDate;
-          if (!Array.isArray(existing.items) || existing.items.length === 0) {
-            existing.items = derivedItems;
+        const existingIdx = state.preRegistrations.findIndex((p) => p.id === preRegId);
+        if (existingIdx >= 0) {
+          const existing = state.preRegistrations[existingIdx];
+          if (!existing.studentId && parsedBorrower.studentId) existing.studentId = parsedBorrower.studentId;
+          if (!existing.studentName && parsedBorrower.studentName) existing.studentName = parsedBorrower.studentName;
+          existing.status = allReturned ? 'completed' : 'approved';
+          existing.startDate = first.startDate || existing.startDate;
+          existing.dueDate = first.dueDate || existing.dueDate;
+          existing.assignedUnits = rebuiltUnits;
+          if (!existing.items || existing.items.length === 0) {
+            existing.items = Array.from(itemsMap.values());
           }
-          existing.assignedUnits = assignedUnits;
         } else {
           state.preRegistrations.push(
             normalizePreRegRecord({
-              id: pid,
-              status: derivedStatus,
-              studentId: parsedStudentId,
-              studentName: parsedStudentName,
+              id: preRegId,
+              status: allReturned ? 'completed' : 'approved',
+              studentId: parsedBorrower.studentId,
+              studentName: parsedBorrower.studentName,
               department: '',
-              grade: '',
-              purpose: firstR.note || '機材貸出',
-              startDate: firstR.startDate || '',
-              dueDate: firstR.dueDate || '',
+              grade: '1年',
+              purpose: first.note || '機材貸出',
+              startDate: first.startDate,
+              dueDate: first.dueDate,
               note: '',
               staffComment: '',
-              createdAt: firstR.startDate || formatDateTimeDisplay(new Date()),
-              items: derivedItems,
-              assignedUnits,
+              createdAt: first.startDate || formatDateTimeIsoLocal(new Date()),
+              items: Array.from(itemsMap.values()),
+              assignedUnits: rebuiltUnits,
             })
           );
         }
@@ -1124,20 +934,26 @@
     }
 
     function reconcileEquipmentIdsAndStatus(save = false) {
-      syncPreRegistrationsFromRentals();
+      synthesizeApprovedPreRegsFromRentals();
+
       state.preRegistrations.forEach((req) => {
         if (req.status !== 'approved' && req.status !== 'completed') return;
         const units = req.assignedUnits || [];
         units.forEach((u) => {
           const r = state.rentals.find((x) => x.syncId === u.syncId);
           if (r) {
+            if (r.checkoutConfirmed) {
+              u.checkedOut = true;
+              u.checkoutConfirmed = true;
+            }
             if (r.status === 'returned') {
               u.checkedIn = true;
+              if (r.returnedDate) u.checkedInAt = r.returnedDate;
             }
             if (req.status === 'completed') {
               r.status = 'returned';
               r.checkedIn = true;
-              if (!r.returnedDate) r.returnedDate = formatDateTimeDisplay(new Date());
+              if (!r.returnedDate) r.returnedDate = formatDateTimeIsoLocal(new Date());
             }
           }
         });
@@ -1187,13 +1003,13 @@
         if (savedGasUrl) {
           state.gasUrl = savedGasUrl;
         } else if (DEFAULT_GAS_URL) {
-          state.gasUrl = normalizeText(DEFAULT_GAS_URL);
+          state.gasUrl = DEFAULT_GAS_URL;
         }
 
         const savedStuId = localStorage.getItem(STORAGE_KEYS.STUDENT_ID);
         if (savedStuId) {
-          state.studentLookupId = savedStuId;
-          state.stuForm.studentId = savedStuId;
+          state.studentLookupId = normalizeStudentId(savedStuId);
+          state.stuForm.studentId = normalizeStudentId(savedStuId);
         }
 
         const rawEq = localStorage.getItem(STORAGE_KEYS.EQUIPMENTS);
@@ -1522,28 +1338,31 @@
 
     // =========================================================================
     // 6. Google Apps Script (Code.gs) テンプレート
-    //    ※「仮登録」と「出庫機材」を「仮登録・出庫機材」シートに統合し、状態列のみ更新
     // =========================================================================
     function getGasCodeTemplate() {
       return `// ============================================================================
 // 専門学校 機材貸し出しシステム - Google Apps Script (Code.gs)
-// 対象シート: 「仮登録・出庫機材」「返却履歴」「機材マスタ」
-// ・「仮登録」と「出庫機材」を「仮登録・出庫機材」シートに統合し、
-//   仮登録（承認待ち）→ 承認済（出庫待ち）→ 貸出・予約中（出庫済）へと状態のみ更新します。
-// ・返却完了時に「仮登録・出庫機材」から削除し、「返却履歴」シートへ移動します。
+// 対象シート: 「仮登録」「出庫機材」「返却履歴」「機材マスタ」
+// ・シート全体のクリア(clearContents)は一切行わず、対象行のみ差分更新します。
+// ・「仮登録」シートは承認(approved)または完了(completed)になり次第自動削除します。
 // ============================================================================
 
 const SHEET_NAMES = {
-  ACTIVE_FLOW: '仮登録・出庫機材',
+  PREREG: '仮登録',
+  CHECKOUT: '出庫機材',
   HISTORY: '返却履歴',
   MASTER: '機材マスタ',
 };
 
 const HEADERS = {
-  ACTIVE_FLOW: [
-    'ID', '状態', '管理番号', '機材名', '型番', '数量', '学籍番号', '氏名・貸出人',
-    '学科・学年', '貸出開始日時', '返却予定日時', '出庫確認', '使用目的・備考',
-    '申請ID', '職員コメント', '詳細JSON', '更新日時'
+  PREREG: [
+    '申請ID', '状態', '学籍番号', '学生氏名', '学科', '学年', '使用目的',
+    '貸出希望日時', '返却希望日時', '希望機材一覧', '割当機材ID一覧',
+    '備考', '職員コメント', '申請日時', '希望機材JSON', '割当機材JSON', '更新日時'
+  ],
+  CHECKOUT: [
+    '同期ID', '出庫状態', '管理番号', '機材名', '型番', '数量', '貸出人',
+    '貸出開始日時', '返却予定日時', '出庫確認', '備考・目的', '申請ID', '更新日時'
   ],
   HISTORY: [
     '同期ID', '状態', '管理番号', '機材名', '型番', '数量', '貸出人',
@@ -1568,33 +1387,44 @@ function getOrCreateSheet_(ss, name, headers) {
 }
 
 function nowJstString_() {
-  return Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+  return Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm:ss');
 }
 
-function formatCellDateTime_(val) {
+function formatJstDateTime_(val) {
   if (!val) return '';
   if (val instanceof Date) {
-    return Utilities.formatDate(val, 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+    return isNaN(val.getTime()) ? '' : Utilities.formatDate(val, 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
   }
-  return String(val || '').trim();
+  const str = String(val).trim();
+  if (!str) return '';
+  const m = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})[T\s]+(\d{1,2}):(\d{1,2})/);
+  if (m) {
+    return m[1] + '/' + ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2) + ' ' + ('0' + m[4]).slice(-2) + ':' + ('0' + m[5]).slice(-2);
+  }
+  const d = new Date(str);
+  if (!isNaN(d.getTime())) {
+    return Utilities.formatDate(d, 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+  }
+  return str;
 }
 
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const shFlow = getOrCreateSheet_(ss, SHEET_NAMES.ACTIVE_FLOW, HEADERS.ACTIVE_FLOW);
+  const shPre = getOrCreateSheet_(ss, SHEET_NAMES.PREREG, HEADERS.PREREG);
+  const shOut = getOrCreateSheet_(ss, SHEET_NAMES.CHECKOUT, HEADERS.CHECKOUT);
   const shHis = getOrCreateSheet_(ss, SHEET_NAMES.HISTORY, HEADERS.HISTORY);
   const shMas = getOrCreateSheet_(ss, SHEET_NAMES.MASTER, HEADERS.MASTER);
 
   const equipments = readMasterSheet_(shMas);
-  const flowData = readActiveFlowSheet_(shFlow);
-  const historyRentals = readHistorySheet_(shHis);
+  const rentals = [...readCheckoutSheet_(shOut), ...readHistorySheet_(shHis)];
+  const preRegistrations = readPreRegSheet_(shPre);
 
   return ContentService.createTextOutput(JSON.stringify({
     ok: true,
     supportsDiffSync: true,
     equipments: equipments,
-    rentals: [...flowData.rentals, ...historyRentals],
-    preRegistrations: flowData.preRegistrations,
+    rentals: rentals,
+    preRegistrations: preRegistrations,
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -1604,7 +1434,8 @@ function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || '{}');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const shFlow = getOrCreateSheet_(ss, SHEET_NAMES.ACTIVE_FLOW, HEADERS.ACTIVE_FLOW);
+    const shPre = getOrCreateSheet_(ss, SHEET_NAMES.PREREG, HEADERS.PREREG);
+    const shOut = getOrCreateSheet_(ss, SHEET_NAMES.CHECKOUT, HEADERS.CHECKOUT);
     const shHis = getOrCreateSheet_(ss, SHEET_NAMES.HISTORY, HEADERS.HISTORY);
     const shMas = getOrCreateSheet_(ss, SHEET_NAMES.MASTER, HEADERS.MASTER);
 
@@ -1617,19 +1448,19 @@ function doPost(e) {
 
     if (Array.isArray(body.rentalsDelete)) {
       body.rentalsDelete.forEach(id => {
-        deleteRowByFirstCol_(shFlow, id);
+        deleteRowByFirstCol_(shOut, id);
         deleteRowByFirstCol_(shHis, id);
       });
     }
     if (Array.isArray(body.rentalsUpsert)) {
-      body.rentalsUpsert.forEach(r => applyRentalDiff_(shFlow, shHis, r));
+      body.rentalsUpsert.forEach(r => applyRentalDiff_(shOut, shHis, r));
     }
 
     if (Array.isArray(body.preRegsDelete)) {
-      body.preRegsDelete.forEach(id => deleteRowByFirstCol_(shFlow, id));
+      body.preRegsDelete.forEach(id => deleteRowByFirstCol_(shPre, id));
     }
     if (Array.isArray(body.preRegsUpsert)) {
-      body.preRegsUpsert.forEach(pr => applyPreRegDiff_(shFlow, pr));
+      body.preRegsUpsert.forEach(pr => applyPreRegDiff_(shPre, pr));
     }
 
     return ContentService.createTextOutput(JSON.stringify({
@@ -1672,76 +1503,45 @@ function upsertRowByFirstCol_(sheet, idValue, rowValues) {
   sheet.appendRow(rowValues);
 }
 
-// 統合シート「仮登録・出庫機材」への仮登録差分反映
-// 承認(approved)または完了(completed)時は個別機材行(RNT-)へ状態移行するため仮登録行を削除
-function applyPreRegDiff_(shFlow, pr) {
+// 仮登録シート差分反映（承認・完了時は自動削除）
+function applyPreRegDiff_(shPre, pr) {
   if (!pr || !pr.id) return;
   if (pr.status === 'approved' || pr.status === 'completed') {
-    deleteRowByFirstCol_(shFlow, pr.id);
+    deleteRowByFirstCol_(shPre, pr.id);
     return;
   }
-  const items = pr.items || [];
-  const totalQty = items.reduce((sum, it) => sum + Math.max(1, Number(it.quantity || 1)), 0) || 1;
-  const namesSummary = items.map(it => it.equipmentName + '×' + it.quantity).join(', ');
-  const modelsSummary = items.map(it => it.equipmentModel || '').filter(Boolean).join(', ');
-  const statusLabel = pr.status === 'rejected' ? '差し戻し' : '仮登録（承認待ち）';
-  const deptGrade = [pr.department || '', pr.grade || ''].filter(Boolean).join(' ');
-  const detailJson = JSON.stringify({
-    kind: 'preReg',
-    studentId: pr.studentId || '',
-    studentName: pr.studentName || '',
-    department: pr.department || '',
-    grade: pr.grade || '1年',
-    purpose: pr.purpose || '',
-    note: pr.note || '',
-    items: items,
-    assignedUnits: pr.assignedUnits || [],
-  });
-
+  const itemsText = (pr.items || []).map(it => it.equipmentName + (it.equipmentModel ? '(' + it.equipmentModel + ')' : '') + '×' + it.quantity).join(', ');
+  const assignedText = (pr.assignedUnits || []).map(u => u.equipmentId).join(', ');
+  const statusLabel = pr.status === 'rejected' ? '差し戻し' : '承認待ち';
   const row = [
-    pr.id, statusLabel, '未割当', namesSummary, modelsSummary, totalQty,
-    pr.studentId || '', pr.studentName || '', deptGrade,
-    pr.startDate || '', pr.dueDate || '', '未',
-    [pr.purpose || '', pr.note || ''].filter(Boolean).join(' / '),
-    pr.id, pr.staffComment || '', detailJson, nowJstString_()
+    pr.id, statusLabel, pr.studentId || '', pr.studentName || '', pr.department || '',
+    pr.grade || '', pr.purpose || '', formatJstDateTime_(pr.startDate), formatJstDateTime_(pr.dueDate),
+    itemsText, assignedText, pr.note || '', pr.staffComment || '', formatJstDateTime_(pr.createdAt),
+    JSON.stringify(pr.items || []), JSON.stringify(pr.assignedUnits || []), nowJstString_()
   ];
-  upsertRowByFirstCol_(shFlow, pr.id, row);
+  upsertRowByFirstCol_(shPre, pr.id, row);
 }
 
-// 統合シート「仮登録・出庫機材」および「返却履歴」シートへの貸出差分反映
-function applyRentalDiff_(shFlow, shHis, r) {
+// 出庫機材・返却履歴シート差分反映
+function applyRentalDiff_(shOut, shHis, r) {
   if (!r || !r.syncId) return;
   if (r.status === 'returned') {
-    deleteRowByFirstCol_(shFlow, r.syncId);
+    deleteRowByFirstCol_(shOut, r.syncId);
     const row = [
       r.syncId, '返却済', r.equipmentId || '', r.equipmentName || '', r.equipmentModel || '',
-      Number(r.quantity || 1), r.borrower || '', r.startDate || '', r.dueDate || '',
-      r.returnedDate || '', r.checkedIn ? '済' : '', r.note || '', r.preRegId || '', nowJstString_()
+      Number(r.quantity || 1), r.borrower || '', formatJstDateTime_(r.startDate), formatJstDateTime_(r.dueDate),
+      formatJstDateTime_(r.returnedDate), r.checkedIn ? '済' : '', r.note || '', r.preRegId || '', nowJstString_()
     ];
     upsertRowByFirstCol_(shHis, r.syncId, row);
   } else {
     deleteRowByFirstCol_(shHis, r.syncId);
-    if (r.preRegId) {
-      deleteRowByFirstCol_(shFlow, r.preRegId);
-    }
-    const borrowerParts = String(r.borrower || '').trim().split(/\s+/);
-    const stuIdGuess = borrowerParts.length > 1 ? borrowerParts[0] : '';
-    const stateLabel = r.checkoutConfirmed
-      ? '貸出・予約中（出庫済）'
-      : (r.preRegId ? '承認済（出庫待ち）' : '貸出・予約中（出庫済）');
-    const detailJson = JSON.stringify({
-      kind: 'rental',
-      preRegId: r.preRegId || '',
-      checkoutConfirmed: Boolean(r.checkoutConfirmed),
-    });
-
+    const stateLabel = r.checkoutConfirmed ? '貸出・予約中(出庫済)' : (r.preRegId ? '承認済・出庫待ち' : '貸出・予約中');
     const row = [
       r.syncId, stateLabel, r.equipmentId || '', r.equipmentName || '', r.equipmentModel || '',
-      Number(r.quantity || 1), stuIdGuess, r.borrower || '', '',
-      r.startDate || '', r.dueDate || '', r.checkoutConfirmed ? '済' : '未',
-      r.note || '', r.preRegId || '', '', detailJson, nowJstString_()
+      Number(r.quantity || 1), r.borrower || '', formatJstDateTime_(r.startDate), formatJstDateTime_(r.dueDate),
+      r.checkoutConfirmed ? '済' : '未', r.note || '', r.preRegId || '', nowJstString_()
     ];
-    upsertRowByFirstCol_(shFlow, r.syncId, row);
+    upsertRowByFirstCol_(shOut, r.syncId, row);
   }
 }
 
@@ -1795,57 +1595,25 @@ function readMasterSheet_(sheet) {
   }));
 }
 
-function readActiveFlowSheet_(sheet) {
-  const rentals = [];
-  const preRegistrations = [];
+function readCheckoutSheet_(sheet) {
   const lastRow = sheet.getLastRow();
-  if (lastRow < 2) return { rentals, preRegistrations };
-
-  sheet.getRange(2, 1, lastRow - 1, 17).getValues().forEach(r => {
-    const rowId = String(r[0] || '').trim();
-    if (!rowId) return;
-    const statusStr = String(r[1] || '').trim();
-    let meta = {};
-    try { meta = JSON.parse(r[15] || '{}'); } catch (e) {}
-
-    if (meta.kind === 'preReg' || statusStr.indexOf('仮登録') !== -1 || statusStr === '差し戻し' || rowId.indexOf('REQ-') === 0) {
-      preRegistrations.push({
-        id: rowId,
-        status: statusStr === '差し戻し' ? 'rejected' : 'pending',
-        studentId: meta.studentId || String(r[6] || ''),
-        studentName: meta.studentName || String(r[7] || ''),
-        department: meta.department || String(r[8] || ''),
-        grade: meta.grade || '1年',
-        purpose: meta.purpose || String(r[12] || ''),
-        startDate: formatCellDateTime_(r[9]),
-        dueDate: formatCellDateTime_(r[10]),
-        note: meta.note || '',
-        staffComment: String(r[14] || ''),
-        createdAt: formatCellDateTime_(r[16]),
-        items: Array.isArray(meta.items) ? meta.items : [],
-        assignedUnits: Array.isArray(meta.assignedUnits) ? meta.assignedUnits : [],
-      });
-    } else {
-      rentals.push({
-        syncId: rowId,
-        status: 'active',
-        equipmentId: String(r[2] || '数量管理'),
-        equipmentName: String(r[3] || ''),
-        equipmentModel: String(r[4] || ''),
-        quantity: Number(r[5] || 1),
-        borrower: String(r[7] || ''),
-        startDate: formatCellDateTime_(r[9]),
-        dueDate: formatCellDateTime_(r[10]),
-        returnedDate: '',
-        checkoutConfirmed: String(r[11] || '') === '済' || Boolean(meta.checkoutConfirmed),
-        checkedIn: false,
-        note: String(r[12] || ''),
-        preRegId: String(r[13] || meta.preRegId || ''),
-      });
-    }
-  });
-
-  return { rentals, preRegistrations };
+  if (lastRow < 2) return [];
+  return sheet.getRange(2, 1, lastRow - 1, 12).getValues().map(r => ({
+    syncId: String(r[0] || ''),
+    status: 'active',
+    equipmentId: String(r[2] || '数量管理'),
+    equipmentName: String(r[3] || ''),
+    equipmentModel: String(r[4] || ''),
+    quantity: Number(r[5] || 1),
+    borrower: String(r[6] || ''),
+    startDate: formatJstDateTime_(r[7]),
+    dueDate: formatJstDateTime_(r[8]),
+    returnedDate: '',
+    checkoutConfirmed: String(r[9] || '') === '済',
+    checkedIn: false,
+    note: String(r[10] || ''),
+    preRegId: String(r[11] || ''),
+  }));
 }
 
 function readHistorySheet_(sheet) {
@@ -1859,14 +1627,41 @@ function readHistorySheet_(sheet) {
     equipmentModel: String(r[4] || ''),
     quantity: Number(r[5] || 1),
     borrower: String(r[6] || ''),
-    startDate: formatCellDateTime_(r[7]),
-    dueDate: formatCellDateTime_(r[8]),
-    returnedDate: formatCellDateTime_(r[9]),
+    startDate: formatJstDateTime_(r[7]),
+    dueDate: formatJstDateTime_(r[8]),
+    returnedDate: formatJstDateTime_(r[9]),
     checkoutConfirmed: true,
     checkedIn: true,
     note: String(r[11] || ''),
     preRegId: String(r[12] || ''),
   }));
+}
+
+function readPreRegSheet_(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+  return sheet.getRange(2, 1, lastRow - 1, 16).getValues().map(r => {
+    let items = [];
+    let assignedUnits = [];
+    try { items = JSON.parse(r[14] || '[]'); } catch (e) {}
+    try { assignedUnits = JSON.parse(r[15] || '[]'); } catch (e) {}
+    return {
+      id: String(r[0] || ''),
+      status: String(r[1]) === '差し戻し' ? 'rejected' : 'pending',
+      studentId: String(r[2] || ''),
+      studentName: String(r[3] || ''),
+      department: String(r[4] || ''),
+      grade: String(r[5] || '1年'),
+      purpose: String(r[6] || ''),
+      startDate: formatJstDateTime_(r[7]),
+      dueDate: formatJstDateTime_(r[8]),
+      note: String(r[11] || ''),
+      staffComment: String(r[12] || ''),
+      createdAt: formatJstDateTime_(r[13]),
+      items: items,
+      assignedUnits: assignedUnits,
+    };
+  });
 }`;
     }
 
@@ -1916,10 +1711,7 @@ function readHistorySheet_(sheet) {
     // 7. 画面モード・タブ切替
     // =========================================================================
     function switchRole(role) {
-      closeJpDateTimePicker();
-      const targetRole = state.isStaffUrl && role === 'staff' ? 'staff' : 'student';
-      state.role = targetRole;
-
+      state.role = role === 'staff' ? 'staff' : 'student';
       const btnStu = document.getElementById('roleBtnStudent');
       const btnStf = document.getElementById('roleBtnStaff');
       const stuCont = document.getElementById('studentModeContainer');
@@ -1942,17 +1734,15 @@ function readHistorySheet_(sheet) {
       renderCurrentView();
     }
 
-    function switchStudentTab(tabKey) {
-      closeJpDateTimePicker();
+    async function switchStudentTab(tabKey) {
       state.studentTab = tabKey;
       renderStudentView();
-      if (state.gasUrl && (tabKey === 'status' || tabKey === 'returnCheck')) {
-        pullFromGasNow(true);
+      if ((tabKey === 'status' || tabKey === 'returnCheck') && state.gasUrl) {
+        await pullFromGasNow(true);
       }
     }
 
     function switchTab(tabKey) {
-      closeJpDateTimePicker();
       state.staffTab = tabKey;
       renderStaffView();
     }
@@ -2044,31 +1834,8 @@ function readHistorySheet_(sheet) {
       window.scrollTo(0, winScrollY);
     }
 
-    function toggleStudentEqNameGroup(nameKey) {
-      if (!state.stuForm.expandedEqNames) state.stuForm.expandedEqNames = {};
-      state.stuForm.expandedEqNames[nameKey] = !state.stuForm.expandedEqNames[nameKey];
-      renderStudentRequestViewPreservingScroll();
-    }
-
-    function buildStudentRequestEquipmentSectionsHtml() {
+    function buildStudentCatalogAndSelectedHtml() {
       const f = state.stuForm;
-      if (!f.expandedEqNames) f.expandedEqNames = {};
-      const categories = ['ALL', ...getAllCategories()];
-      const catChips = categories
-        .map(
-          (c) => `
-            <button type="button" onclick="state.stuForm.eqCategory='${escapeJsAttr(c)}';renderStudentRequestViewPreservingScroll()"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
-                f.eqCategory === c
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-              }">
-              ${c === 'ALL' ? 'すべて' : escapeHtml(c)}
-            </button>
-          `
-        )
-        .join('');
-
       const q = normalizeText(f.eqSearch).toLowerCase();
       const sortedUnits = getSortedEquipments().filter(({ eq }) => {
         if (f.eqCategory !== 'ALL' && eq.category !== f.eqCategory) return false;
@@ -2115,119 +1882,145 @@ function readHistorySheet_(sheet) {
               .map((nameGroup) => {
                 const catLabel = Array.from(nameGroup.categories).join(' / ');
                 const modelGroups = Array.from(nameGroup.modelsMap.values());
-                const isExpanded = q ? true : Boolean(f.expandedEqNames[nameGroup.name]);
 
-                let groupTotalUnits = 0;
-                let groupTotalAvail = 0;
-                let groupSelectedQty = 0;
-                modelGroups.forEach((mg) => {
-                  groupTotalUnits += mg.units.length;
-                  groupTotalAvail += getAvailableCountForEquipmentModel(
+                if (modelGroups.length === 1) {
+                  const singleModel = modelGroups[0];
+                  const availCount = getAvailableCountForEquipmentModel(
                     nameGroup.name,
-                    mg.model,
+                    singleModel.model,
                     f.startDate,
                     f.dueDate,
                     f.editingPreRegId
                   );
-                  const sel = f.items.find(
-                    (it) => it.equipmentName === nameGroup.name && (it.equipmentModel || '') === mg.model
+                  const selectedItem = f.items.find(
+                    (it) => it.equipmentName === nameGroup.name && (it.equipmentModel || '') === singleModel.model
                   );
-                  if (sel) groupSelectedQty += sel.quantity;
-                });
+                  const currentQty = selectedItem ? selectedItem.quantity : 0;
+                  const firstUnit = singleModel.units[0];
+                  const noteText = Array.from(singleModel.notes).join(' / ');
+                  const canAddMore = currentQty < availCount;
 
-                const headerHtml = `
-                  <div onclick="toggleStudentEqNameGroup('${escapeJsAttr(nameGroup.name)}')"
-                    class="px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none transition ${
-                      isExpanded ? 'bg-indigo-50/60' : 'bg-white hover:bg-slate-50'
+                  return `
+                    <div class="p-3 flex flex-wrap items-center justify-between gap-2 ${
+                      availCount <= 0 && currentQty === 0 ? 'bg-slate-50/80 opacity-65' : 'hover:bg-slate-50'
                     }">
-                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                      <span class="text-xs font-black text-indigo-600 w-3.5 shrink-0">${isExpanded ? '▼' : '▶'}</span>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(catLabel)}</span>
-                      <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(nameGroup.name)}</span>
-                      ${
-                        groupSelectedQty > 0
-                          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-600 text-white shrink-0">選択中: ${groupSelectedQty}点</span>`
-                          : ''
-                      }
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(catLabel)}</span>
+                          <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(nameGroup.name)}</span>
+                        </div>
+                        ${
+                          singleModel.model
+                            ? `<div class="text-xs font-bold text-slate-600 mt-0.5">${escapeHtml(singleModel.model)}</div>`
+                            : ''
+                        }
+                        <div class="text-[11px] text-slate-500 mt-1">
+                          保有台数: ${singleModel.units.length} 台 ／ 期間内空き目安:
+                          <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount} 台</span>
+                          ${noteText ? `<span class="ml-2 text-slate-400">※${escapeHtml(noteText)}</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        ${
+                          currentQty > 0
+                            ? `<div class="inline-flex items-center rounded-xl border border-indigo-300 bg-indigo-50 overflow-hidden">
+                                <button type="button" onclick="updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', -1)"
+                                  class="px-2.5 py-1.5 text-xs font-black text-indigo-700 hover:bg-indigo-100">−</button>
+                                <span class="px-2.5 text-xs font-extrabold text-indigo-900">${currentQty}</span>
+                                <button type="button" ${canAddMore ? '' : 'disabled'}
+                                  onclick="updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', 1)"
+                                  class="px-2.5 py-1.5 text-xs font-black ${
+                                    canAddMore
+                                      ? 'text-indigo-700 hover:bg-indigo-100'
+                                      : 'text-slate-300 cursor-not-allowed'
+                                  }">＋</button>
+                              </div>`
+                            : availCount > 0
+                            ? `<button type="button" onclick="updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', 1)"
+                                class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs">
+                                ＋ 追加
+                              </button>`
+                            : `<button type="button" disabled
+                                class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-400 cursor-not-allowed">
+                                空きなし
+                              </button>`
+                        }
+                      </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span class="text-[11px] font-extrabold ${groupTotalAvail > 0 ? 'text-emerald-600' : 'text-rose-600'}">
-                        空き ${groupTotalAvail} / ${groupTotalUnits} 台
-                      </span>
-                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600">
-                        ${isExpanded ? '閉じる' : 'クリックして選択'}
-                      </span>
+                  `;
+                }
+
+                const subModelsHtml = modelGroups
+                  .map((mGroup) => {
+                    const availCount = getAvailableCountForEquipmentModel(
+                      nameGroup.name,
+                      mGroup.model,
+                      f.startDate,
+                      f.dueDate,
+                      f.editingPreRegId
+                    );
+                    const selectedItem = f.items.find(
+                      (it) => it.equipmentName === nameGroup.name && (it.equipmentModel || '') === mGroup.model
+                    );
+                    const currentQty = selectedItem ? selectedItem.quantity : 0;
+                    const firstUnit = mGroup.units[0];
+                    const noteText = Array.from(mGroup.notes).join(' / ');
+                    const canAddMore = currentQty < availCount;
+
+                    return `
+                      <div class="p-3 pl-5 flex flex-wrap items-center justify-between gap-2 ${
+                        availCount <= 0 && currentQty === 0 ? 'bg-slate-50/80 opacity-65' : 'hover:bg-slate-50'
+                      }">
+                        <div class="min-w-0 flex-1">
+                          <div class="text-xs font-extrabold text-slate-800">
+                            ${mGroup.model ? escapeHtml(mGroup.model) : '<span class="text-slate-500">型番指定なし</span>'}
+                          </div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">
+                            保有台数: ${mGroup.units.length} 台 ／ 期間内空き目安:
+                            <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount} 台</span>
+                            ${noteText ? `<span class="ml-2 text-slate-400">※${escapeHtml(noteText)}</span>` : ''}
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          ${
+                            currentQty > 0
+                              ? `<div class="inline-flex items-center rounded-xl border border-indigo-300 bg-indigo-50 overflow-hidden">
+                                  <button type="button" onclick="updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', -1)"
+                                    class="px-2.5 py-1.5 text-xs font-black text-indigo-700 hover:bg-indigo-100">−</button>
+                                  <span class="px-2.5 text-xs font-extrabold text-indigo-900">${currentQty}</span>
+                                  <button type="button" ${canAddMore ? '' : 'disabled'}
+                                    onclick="updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', 1)"
+                                    class="px-2.5 py-1.5 text-xs font-black ${
+                                      canAddMore
+                                        ? 'text-indigo-700 hover:bg-indigo-100'
+                                        : 'text-slate-300 cursor-not-allowed'
+                                    }">＋</button>
+                                </div>`
+                              : availCount > 0
+                              ? `<button type="button" onclick="updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', 1)"
+                                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs">
+                                  ＋ 追加
+                                </button>`
+                              : `<button type="button" disabled
+                                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-400 cursor-not-allowed">
+                                  空きなし
+                                </button>`
+                          }
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('');
+
+                return `
+                  <div class="divide-y divide-slate-100">
+                    <div class="px-3 py-2 bg-slate-50/70 flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200/70 text-slate-700">${escapeHtml(catLabel)}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(nameGroup.name)}</span>
                     </div>
+                    ${subModelsHtml}
                   </div>
                 `;
-
-                const bodyRowsHtml = isExpanded
-                  ? `<div onclick="event.stopPropagation()" class="divide-y divide-slate-100 bg-slate-50/70 border-t border-slate-100">
-                      ${modelGroups
-                        .map((mGroup) => {
-                          const availCount = getAvailableCountForEquipmentModel(
-                            nameGroup.name,
-                            mGroup.model,
-                            f.startDate,
-                            f.dueDate,
-                            f.editingPreRegId
-                          );
-                          const selectedItem = f.items.find(
-                            (it) => it.equipmentName === nameGroup.name && (it.equipmentModel || '') === mGroup.model
-                          );
-                          const currentQty = selectedItem ? selectedItem.quantity : 0;
-                          const firstUnit = mGroup.units[0];
-                          const noteText = Array.from(mGroup.notes).join(' / ');
-                          const canAddMore = currentQty < availCount;
-
-                          return `
-                            <div class="p-3 pl-7 sm:pl-9 flex flex-wrap items-center justify-between gap-2 ${
-                              availCount <= 0 && currentQty === 0 ? 'opacity-65' : 'hover:bg-indigo-50/40'
-                            }">
-                              <div class="min-w-0 flex-1">
-                                <div class="text-xs font-extrabold text-slate-800">
-                                  ${mGroup.model ? escapeHtml(mGroup.model) : escapeHtml(nameGroup.name)}
-                                </div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">
-                                  保有台数: ${mGroup.units.length} 台 ／ 期間内空き目安:
-                                  <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount} 台</span>
-                                  ${noteText ? `<span class="ml-2 text-slate-400">※${escapeHtml(noteText)}</span>` : ''}
-                                </div>
-                              </div>
-                              <div class="flex items-center gap-2 shrink-0">
-                                ${
-                                  currentQty > 0
-                                    ? `<div class="inline-flex items-center rounded-xl border border-indigo-300 bg-white overflow-hidden">
-                                        <button type="button" onclick="event.stopPropagation();updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', -1)"
-                                          class="px-2.5 py-1.5 text-xs font-black text-indigo-700 hover:bg-indigo-100">−</button>
-                                        <span class="px-2.5 text-xs font-extrabold text-indigo-900">${currentQty}</span>
-                                        <button type="button" ${canAddMore ? '' : 'disabled'}
-                                          onclick="event.stopPropagation();updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', 1)"
-                                          class="px-2.5 py-1.5 text-xs font-black ${
-                                            canAddMore
-                                              ? 'text-indigo-700 hover:bg-indigo-100'
-                                              : 'text-slate-300 cursor-not-allowed'
-                                          }">＋</button>
-                                      </div>`
-                                    : availCount > 0
-                                    ? `<button type="button" onclick="event.stopPropagation();updateStudentFormItemQty('${escapeJsAttr(firstUnit.key)}', 1)"
-                                        class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs">
-                                        ＋ 追加
-                                      </button>`
-                                    : `<button type="button" disabled
-                                        class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-200 text-slate-400 cursor-not-allowed">
-                                        空きなし
-                                      </button>`
-                                }
-                              </div>
-                            </div>
-                          `;
-                        })
-                        .join('')}
-                    </div>`
-                  : '';
-
-                return `<div>${headerHtml}${bodyRowsHtml}</div>`;
               })
               .join('');
 
@@ -2248,7 +2041,7 @@ function readHistorySheet_(sheet) {
                   const canAddMore = it.quantity < availCount;
                   return `
                     <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
-                      <div class="min-w-[180px] flex-1">
+                      <div class="min-w-0 flex-1">
                         <span class="text-xs font-extrabold text-slate-900">${escapeHtml(it.equipmentName)}</span>
                         ${it.equipmentModel ? `<span class="text-xs text-slate-600 ml-1">(${escapeHtml(it.equipmentModel)})</span>` : ''}
                         <span class="text-[11px] font-bold text-slate-500 ml-2">（期間内空き: ${availCount} 台）</span>
@@ -2273,41 +2066,30 @@ function readHistorySheet_(sheet) {
                 .join('')}
             </div>`;
 
-      return `
-        <!-- 機材一覧から選択 -->
-        <div class="border-t border-slate-200 pt-3.5 space-y-2.5 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-extrabold text-slate-800">機材一覧から選択（機材名をクリックすると展開します）</span>
-            <input type="text" id="stuEqSearchInput" value="${escapeHtml(f.eqSearch)}"
-              oninput="state.stuForm.eqSearch=this.value;renderWithFocusPreserved(renderStudentRequestView)"
-              placeholder="機材名・型番で検索..."
-              class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">${catChips}</div>
-          <div class="border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-80 overflow-y-auto custom-scroll" id="stuEqCatalogScroll">
-            ${catalogHtml}
-          </div>
-        </div>
+      return { catalogHtml, selectedListHtml, totalSelectedUnits };
+    }
 
-        <!-- 機材の欄の下に選択中の機材を一覧で見れる欄 -->
-        <div class="border-t border-slate-200 pt-3.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-900">選択中の機材一覧</span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
-              ${f.items.length} 種類 ／ 合計 ${totalSelectedUnits} 点
-            </span>
-          </div>
-          ${selectedListHtml}
+    function refreshStudentCatalogPartial() {
+      const catalogEl = document.getElementById('stuEqCatalogScroll');
+      const selectedBoxEl = document.getElementById('stuSelectedBoxContainer');
+      if (!catalogEl || !selectedBoxEl) {
+        renderStudentRequestViewPreservingScroll();
+        return;
+      }
+      const catalogScrollTop = catalogEl.scrollTop;
+      const { catalogHtml, selectedListHtml, totalSelectedUnits } = buildStudentCatalogAndSelectedHtml();
+      catalogEl.innerHTML = catalogHtml;
+      catalogEl.scrollTop = catalogScrollTop;
+
+      selectedBoxEl.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-slate-900">選択中の機材一覧</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
+            ${state.stuForm.items.length} 種類 ／ 合計 ${totalSelectedUnits} 点
+          </span>
         </div>
+        ${selectedListHtml}
       `;
-    }
-
-    function onStuStartPickerChanged(val) {
-      handleStudentFormDateChange('startDate', val);
-    }
-
-    function onStuDuePickerChanged(val) {
-      handleStudentFormDateChange('dueDate', val);
     }
 
     function renderStudentRequestView() {
@@ -2319,13 +2101,27 @@ function readHistorySheet_(sheet) {
         base.setMinutes(0, 0, 0);
         base.setHours(base.getHours() + 1);
         const end = new Date(base.getTime() + 24 * 60 * 60 * 1000);
-        if (!f.startDate) f.startDate = formatDateTimeDisplay(base);
-        if (!f.dueDate) f.dueDate = formatDateTimeDisplay(end);
+        if (!f.startDate) f.startDate = formatDateTimeIsoLocal(base);
+        if (!f.dueDate) f.dueDate = formatDateTimeIsoLocal(end);
       }
 
-      const startPickerHtml = renderJpDateTimeField('stuStartPicker', f.startDate, 'onStuStartPickerChanged');
-      const duePickerHtml = renderJpDateTimeField('stuDuePicker', f.dueDate, 'onStuDuePickerChanged');
-      const equipmentSectionsHtml = buildStudentRequestEquipmentSectionsHtml();
+      const categories = ['ALL', ...getAllCategories()];
+      const catChips = categories
+        .map(
+          (c) => `
+            <button type="button" onclick="state.stuForm.eqCategory='${escapeJsAttr(c)}';renderStudentRequestViewPreservingScroll()"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${
+                f.eqCategory === c
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+              }">
+              ${c === 'ALL' ? 'すべて' : escapeHtml(c)}
+            </button>
+          `
+        )
+        .join('');
+
+      const { catalogHtml, selectedListHtml, totalSelectedUnits } = buildStudentCatalogAndSelectedHtml();
 
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
@@ -2377,20 +2173,26 @@ function readHistorySheet_(sheet) {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold text-slate-700 mb-1">使用目的・授業/作品名 <span class="text-rose-600">*</span></label>
               <input type="text" id="stuFormPurpose" value="${escapeHtml(f.purpose)}"
                 oninput="state.stuForm.purpose=this.value"
                 placeholder="例: 進級制作ドラマ撮影"
                 class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold text-slate-700 mb-1">貸出希望日時 <span class="text-rose-600">*</span></label>
-              ${startPickerHtml}
+              <input type="datetime-local" id="stuFormStart" value="${escapeHtml(f.startDate)}"
+                oninput="state.stuForm.startDate=this.value"
+                onblur="handleStudentFormDateCommit('startDate', this.value)"
+                class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold text-slate-700 mb-1">返却予定日時 <span class="text-rose-600">*</span></label>
-              ${duePickerHtml}
+              <input type="datetime-local" id="stuFormDue" value="${escapeHtml(f.dueDate)}"
+                oninput="state.stuForm.dueDate=this.value"
+                onblur="handleStudentFormDateCommit('dueDate', this.value)"
+                class="w-full min-w-0 max-w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
 
@@ -2402,8 +2204,30 @@ function readHistorySheet_(sheet) {
               class="w-full h-10 px-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
 
-          <div id="stuRequestEquipmentSections" class="space-y-4">
-            ${equipmentSectionsHtml}
+          <!-- 機材一覧から選択 -->
+          <div class="border-t border-slate-200 pt-3.5 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-800">機材一覧から選択（期間内に空きがある機材のみ追加可能）</span>
+              <input type="text" id="stuEqSearchInput" value="${escapeHtml(f.eqSearch)}"
+                oninput="state.stuForm.eqSearch=this.value;renderWithFocusPreserved(renderStudentRequestView)"
+                placeholder="機材名・型番で検索..."
+                class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">${catChips}</div>
+            <div class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-80 overflow-y-auto custom-scroll" id="stuEqCatalogScroll">
+              ${catalogHtml}
+            </div>
+          </div>
+
+          <!-- 機材の欄の下に選択中の機材を一覧で見れる欄 -->
+          <div id="stuSelectedBoxContainer" class="border-t border-slate-200 pt-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-slate-900">選択中の機材一覧</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">
+                ${f.items.length} 種類 ／ 合計 ${totalSelectedUnits} 点
+              </span>
+            </div>
+            ${selectedListHtml}
           </div>
 
           <div class="pt-2 flex justify-end">
@@ -2416,9 +2240,12 @@ function readHistorySheet_(sheet) {
       `;
     }
 
-    function handleStudentFormDateChange(field, val) {
-      state.stuForm[field] = formatDateTimeDisplay(val);
+    function handleStudentFormDateCommit(field, val) {
+      if (!val) return;
+      state.stuForm[field] = val;
       const f = state.stuForm;
+      if (!f.startDate || !f.dueDate) return;
+
       let adjusted = false;
       f.items = f.items
         .map((it) => {
@@ -2439,19 +2266,7 @@ function readHistorySheet_(sheet) {
       if (adjusted) {
         showToast('日時変更に伴い、空き台数を超えていた機材の数量を調整しました', 'warning');
       }
-
-      const sectionsEl = document.getElementById('stuRequestEquipmentSections');
-      if (sectionsEl) {
-        const catalogEl = document.getElementById('stuEqCatalogScroll');
-        const catalogScrollTop = catalogEl ? catalogEl.scrollTop : 0;
-        sectionsEl.innerHTML = buildStudentRequestEquipmentSectionsHtml();
-        const nextCatalogEl = document.getElementById('stuEqCatalogScroll');
-        if (nextCatalogEl) {
-          nextCatalogEl.scrollTop = catalogScrollTop;
-        }
-      } else {
-        renderStudentRequestViewPreservingScroll();
-      }
+      refreshStudentCatalogPartial();
     }
 
     function updateStudentFormItemQty(eqKey, delta) {
@@ -2491,16 +2306,15 @@ function readHistorySheet_(sheet) {
           quantity: 1,
         });
       }
-      renderStudentRequestViewPreservingScroll();
+      refreshStudentCatalogPartial();
     }
 
     function removeStudentFormItem(idx) {
       state.stuForm.items.splice(idx, 1);
-      renderStudentRequestViewPreservingScroll();
+      refreshStudentCatalogPartial();
     }
 
     function resetStudentForm() {
-      closeJpDateTimePicker();
       const keepId = state.stuForm.studentId || state.studentLookupId;
       state.stuForm = {
         editingPreRegId: '',
@@ -2515,15 +2329,13 @@ function readHistorySheet_(sheet) {
         items: [],
         eqSearch: '',
         eqCategory: 'ALL',
-        expandedEqNames: {},
       };
       renderStudentRequestView();
     }
 
     function submitStudentPreRegistration() {
-      closeJpDateTimePicker();
       const f = state.stuForm;
-      const studentId = normalizeText(f.studentId);
+      const studentId = normalizeStudentId(f.studentId);
       const studentName = normalizeText(f.studentName);
       const department = normalizeText(f.department);
       const purpose = normalizeText(f.purpose);
@@ -2569,11 +2381,11 @@ function readHistorySheet_(sheet) {
         department,
         grade: f.grade || '1年',
         purpose,
-        startDate: formatDateTimeDisplay(f.startDate),
-        dueDate: formatDateTimeDisplay(f.dueDate),
+        startDate: f.startDate,
+        dueDate: f.dueDate,
         note: normalizeText(f.note),
         staffComment: '',
-        createdAt: formatDateTimeDisplay(new Date()),
+        createdAt: formatDateTimeIsoLocal(new Date()),
         items: f.items.map((it) => ({
           equipmentName: it.equipmentName,
           equipmentModel: it.equipmentModel,
@@ -2612,8 +2424,8 @@ function readHistorySheet_(sheet) {
         department: req.department,
         grade: req.grade || '1年',
         purpose: req.purpose,
-        startDate: formatDateTimeDisplay(req.startDate),
-        dueDate: formatDateTimeDisplay(req.dueDate),
+        startDate: formatDateTimeIsoLocal(parseDateTime(req.startDate)),
+        dueDate: formatDateTimeIsoLocal(parseDateTime(req.dueDate)),
         note: req.note,
         items: (req.items || []).map((it) => {
           const matchEq = state.equipments.find(
@@ -2629,7 +2441,6 @@ function readHistorySheet_(sheet) {
         }),
         eqSearch: '',
         eqCategory: 'ALL',
-        expandedEqNames: {},
       };
       state.studentTab = 'request';
       renderStudentView();
@@ -2668,34 +2479,27 @@ function readHistorySheet_(sheet) {
     function renderStudentStatusView() {
       const container = document.getElementById('studentTabContent');
       const sid = normalizeStudentId(state.studentLookupId);
-      const sidLower = sid.toLowerCase();
-      const myAllReqs = sidLower
-        ? state.preRegistrations.filter((r) => normalizeStudentId(r.studentId).toLowerCase() === sidLower)
+      const myAllReqs = sid
+        ? state.preRegistrations.filter(
+            (r) => normalizeStudentId(r.studentId).toLowerCase() === sid.toLowerCase()
+          )
         : [];
-      const myReqs = myAllReqs.filter((r) => r.status !== 'completed' && !isStudentPreRegCheckedOut(r));
+      const myReqs = myAllReqs.filter(
+        (r) => r.status !== 'completed' && !isStudentPreRegCheckedOut(r)
+      );
       const checkedOutCount = myAllReqs.filter((r) => isStudentPreRegCheckedOut(r)).length;
-
-      const localWarningHtml = !state.gasUrl
-        ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-bold">
-            ※ 現在「ローカル保存モード」のため、別の端末（職員PCなど）での承認結果は自動反映されません。公開運用時は HTML 内の <code class="font-mono bg-amber-100 px-1 rounded">DEFAULT_GAS_URL</code> にGAS URLを設定してください。
-          </div>`
-        : '';
-
-      const checkedOutNoticeHtml =
-        sid && checkedOutCount > 0
-          ? `<div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-extrabold text-indigo-900">現在出庫済（貸出中）の機材が ${checkedOutCount} 件あります（割り当てID・返却前確認は「3. 使用後・返却前確認」で確認できます）</span>
-              <button type="button" onclick="switchStudentTab('returnCheck')"
-                class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white">
-                貸出中の割り当てIDを見る →
-              </button>
-            </div>`
-          : '';
 
       const listHtml = !sid
         ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">学籍番号を入力すると申請状況と割り当て機材IDが表示されます</div>`
         : myReqs.length === 0
-        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">該当する学籍番号（${escapeHtml(sid)}）の承認待ち・受取待ち申請はありません${checkedOutCount > 0 ? '（貸出中の機材は上のボタンまたは「3. 使用後・返却前確認」で確認できます）' : ''}</div>`
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400 space-y-2">
+            <div>該当する学籍番号（${escapeHtml(sid)}）の申請中・受取待ちはありません</div>
+            ${
+              checkedOutCount > 0
+                ? `<div class="text-indigo-700">※ 出庫完了済みの貸出が ${checkedOutCount} 件あります。「3. 使用後・返却前確認」タブで割り当て番号・返却確認を行えます。</div>`
+                : `<div class="text-[11px] text-slate-400">（貸出中・返却完了履歴は「3. 使用後・返却前確認」タブで確認できます）</div>`
+            }
+          </div>`
         : myReqs
             .map((req) => {
               const stMap = {
@@ -2780,9 +2584,8 @@ function readHistorySheet_(sheet) {
             .join('');
 
       container.innerHTML = `
-        ${localWarningHtml}
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
             <label class="text-xs font-extrabold text-slate-700 shrink-0">学籍番号:</label>
             <input type="text" id="stuLookupInput" value="${escapeHtml(state.studentLookupId)}"
               oninput="handleStudentLookupChange(this.value)"
@@ -2794,7 +2597,6 @@ function readHistorySheet_(sheet) {
             ↻ 最新状態に更新
           </button>
         </div>
-        ${checkedOutNoticeHtml}
         <div class="space-y-3">${listHtml}</div>
       `;
     }
@@ -2802,12 +2604,11 @@ function readHistorySheet_(sheet) {
     function renderStudentReturnCheckView() {
       const container = document.getElementById('studentTabContent');
       const sid = normalizeStudentId(state.studentLookupId);
-      const sidLower = sid.toLowerCase();
-      const activeReqs = sidLower
+      const activeReqs = sid
         ? state.preRegistrations
             .filter(
               (r) =>
-                normalizeStudentId(r.studentId).toLowerCase() === sidLower &&
+                normalizeStudentId(r.studentId).toLowerCase() === sid.toLowerCase() &&
                 (isStudentPreRegCheckedOut(r) || r.status === 'completed')
             )
             .sort((a, b) => {
@@ -2849,15 +2650,16 @@ function readHistorySheet_(sheet) {
                       }
                       <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(req.purpose)}</span>
                     </div>
-                    ${
-                      isCompleted
-                        ? `<span class="text-xs font-bold text-emerald-700">${
-                            returnedAtStr
-                              ? `返却完了日時: ${escapeHtml(returnedAtStr)}`
-                              : `利用期間: ${escapeHtml(formatDateTimeDisplay(req.startDate))} 〜 ${escapeHtml(formatDateTimeDisplay(req.dueDate))}`
-                          }</span>`
-                        : `<span class="text-xs font-bold text-rose-600">返却期限: ${escapeHtml(formatDateTimeDisplay(req.dueDate))}</span>`
-                    }
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span class="font-bold text-slate-600">
+                        利用期間: ${escapeHtml(formatDateTimeDisplay(req.startDate))} 〜 ${escapeHtml(formatDateTimeDisplay(req.dueDate))}
+                      </span>
+                      ${
+                        isCompleted && returnedAtStr
+                          ? `<span class="font-bold text-emerald-700">（返却完了日時: ${escapeHtml(returnedAtStr)}）</span>`
+                          : ''
+                      }
+                    </div>
                   </div>
                   <div class="text-xs ${isCompleted ? 'text-slate-500' : 'text-slate-600'} font-bold">
                     ${
@@ -2916,7 +2718,7 @@ function readHistorySheet_(sheet) {
 
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
             <label class="text-xs font-extrabold text-slate-700 shrink-0">学籍番号:</label>
             <input type="text" id="stuReturnLookupInput" value="${escapeHtml(state.studentLookupId)}"
               oninput="handleStudentLookupChange(this.value)"
@@ -2943,8 +2745,8 @@ function readHistorySheet_(sheet) {
       base.setMinutes(0, 0, 0);
       base.setHours(base.getHours() + 1);
       const end = new Date(base.getTime() + 24 * 60 * 60 * 1000);
-      const defaultStart = formatDateTimeDisplay(base);
-      const defaultDue = formatDateTimeDisplay(end);
+      const defaultStart = formatDateTimeIsoLocal(base);
+      const defaultDue = formatDateTimeIsoLocal(end);
 
       let sourceItems = Array.isArray(req.items) && req.items.length > 0 ? req.items : [];
       if (sourceItems.length === 0 && Array.isArray(req.assignedUnits) && req.assignedUnits.length > 0) {
@@ -3013,7 +2815,6 @@ function readHistorySheet_(sheet) {
         items: nextItems,
         eqSearch: '',
         eqCategory: 'ALL',
-        expandedEqNames: {},
       };
 
       state.studentTab = 'request';
@@ -3100,6 +2901,7 @@ function readHistorySheet_(sheet) {
 
       const nonReturned = state.rentals.filter((r) => r.status !== 'returned');
       const activeNowCount = nonReturned.filter((r) => getRentalTemporalState(r, now) === 'active').length;
+      const scheduledCount = nonReturned.filter((r) => getRentalTemporalState(r, now) === 'scheduled').length;
       const overdueCount = nonReturned.filter((r) => getRentalTemporalState(r, now) === 'overdue').length;
 
       const activeCaseCount = groupActiveRentals(nonReturned).length;
@@ -3124,9 +2926,9 @@ function readHistorySheet_(sheet) {
           { label: '出庫待ち', val: checkoutCount, color: 'text-blue-700 bg-blue-50 border-blue-200', tab: 'checkout' },
           { label: '返却待ち', val: checkinCount, color: 'text-emerald-700 bg-emerald-50 border-emerald-200', tab: 'checkin' },
           { label: '現在貸出中', val: activeNowCount, color: 'text-indigo-700 bg-indigo-50 border-indigo-200', tab: 'active' },
+          { label: '予約中', val: scheduledCount, color: 'text-violet-700 bg-violet-50 border-violet-200', tab: 'active' },
           { label: '延滞中', val: overdueCount, color: 'text-rose-700 bg-rose-50 border-rose-200', tab: 'active' },
         ];
-        kpiBar.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5';
         kpiBar.innerHTML = kpis
           .map(
             (k) => `
@@ -3147,10 +2949,10 @@ function readHistorySheet_(sheet) {
         if (!el) return;
         if (state.staffTab === k) {
           el.className =
-            'px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs';
+            'px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap bg-indigo-600 text-white shadow-xs';
         } else {
           el.className =
-            'px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
+            'px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap text-slate-600 hover:bg-slate-100';
         }
       });
 
@@ -3240,7 +3042,7 @@ function readHistorySheet_(sheet) {
                         <div class="flex flex-wrap items-center gap-2 mt-1.5">
                           <span class="text-[11px] font-bold text-slate-500 w-14 shrink-0">割当 #${slotIdx + 1}:</span>
                           <select data-req-id="${escapeHtml(req.id)}" data-item-idx="${itemIdx}" data-slot-idx="${slotIdx}"
-                            class="approval-unit-select w-full sm:flex-1 min-w-0 max-w-full h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                            class="approval-unit-select flex-1 min-w-0 w-full sm:w-auto h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                             <option value="">-- 割り当てる管理番号を選択 --</option>
                             ${optionsHtml}
                           </select>
@@ -3303,7 +3105,7 @@ function readHistorySheet_(sheet) {
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="text-xs font-bold text-slate-600">
-            承認するとカレンダーに稼働バーが反映され、スプレッドシート「仮登録・出庫機材」の状態が「承認済（出庫待ち）」へ更新されます。
+            承認するとカレンダーに稼働バーが反映され、スプレッドシートの「仮登録」シートからは自動削除されます。
           </div>
           <input type="text" id="approvalSearchInput" value="${escapeHtml(state.approvalSearch)}"
             oninput="state.approvalSearch=this.value;renderWithFocusPreserved(renderApprovalsView)"
@@ -3429,7 +3231,7 @@ function readHistorySheet_(sheet) {
     }
 
     // =========================================================================
-    // 11. 職員タブ2: 出庫時チェックリスト（使用目的表示・ダブルクリック開閉・完了ボタン確定）
+    // 11. 職員タブ2: 出庫時チェックリスト（ダブルクリック開閉・完了ボタン確定）
     // =========================================================================
     function toggleCheckoutGroup(preRegId) {
       state.checkoutExpandedGroups[preRegId] = !state.checkoutExpandedGroups[preRegId];
@@ -3567,8 +3369,9 @@ function readHistorySheet_(sheet) {
                         </span>
                         <span class="font-mono text-xs font-black text-indigo-700">${escapeHtml(req.studentId)}</span>
                         <span class="text-sm font-extrabold text-slate-900">${escapeHtml(req.studentName)}</span>
+                        <span class="text-xs text-slate-500">（${escapeHtml(req.purpose)}）</span>
                       </div>
-                      <div class="flex items-center gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-bold text-slate-600">
                           ${escapeHtml(formatDateTimeDisplay(req.startDate))} 〜 ${escapeHtml(formatDateTimeDisplay(req.dueDate))}
                         </span>
@@ -3576,10 +3379,6 @@ function readHistorySheet_(sheet) {
                           ${isExpanded ? 'Wクリックで閉じる' : 'Wクリックで機材を表示'}
                         </span>
                       </div>
-                    </div>
-                    <div class="text-xs text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
-                      <span class="font-extrabold text-slate-800">使用目的:</span> ${escapeHtml(req.purpose || '未入力')}
-                      ${req.note ? `<span class="ml-3 text-slate-500">（備考: ${escapeHtml(req.note)}）</span>` : ''}
                     </div>
                     ${unitsHtml}
                   </div>
@@ -3602,7 +3401,7 @@ function readHistorySheet_(sheet) {
     }
 
     // =========================================================================
-    // 12. 職員タブ3: 返却時チェックリスト（使用目的表示・ダブルクリック開閉・完了ボタン確定）
+    // 12. 職員タブ3: 返却時チェックリスト（ダブルクリック開閉・完了ボタン確定）
     // =========================================================================
     function toggleCheckinGroup(preRegId) {
       state.checkinExpandedGroups[preRegId] = !state.checkinExpandedGroups[preRegId];
@@ -3638,7 +3437,7 @@ function readHistorySheet_(sheet) {
         return;
       }
 
-      const nowStr = formatDateTimeDisplay(new Date());
+      const nowStr = formatDateTimeIsoLocal(new Date());
       units.forEach((u) => {
         u.checkedIn = true;
         u.checkedInAt = nowStr;
@@ -3745,8 +3544,9 @@ function readHistorySheet_(sheet) {
                         </span>
                         <span class="font-mono text-xs font-black text-indigo-700">${escapeHtml(req.studentId)}</span>
                         <span class="text-sm font-extrabold text-slate-900">${escapeHtml(req.studentName)}</span>
+                        <span class="text-xs text-slate-500">（${escapeHtml(req.purpose)}）</span>
                       </div>
-                      <div class="flex items-center gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-bold text-slate-600">
                           返却期限: ${escapeHtml(formatDateTimeDisplay(req.dueDate))}
                         </span>
@@ -3754,10 +3554,6 @@ function readHistorySheet_(sheet) {
                           ${isExpanded ? 'Wクリックで閉じる' : 'Wクリックで機材を表示'}
                         </span>
                       </div>
-                    </div>
-                    <div class="text-xs text-slate-700 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
-                      <span class="font-extrabold text-slate-800">使用目的:</span> ${escapeHtml(req.purpose || '未入力')}
-                      ${req.note ? `<span class="ml-3 text-slate-500">（備考: ${escapeHtml(req.note)}）</span>` : ''}
                     </div>
                     ${unitsHtml}
                   </div>
@@ -3800,7 +3596,7 @@ function readHistorySheet_(sheet) {
             className: 'bg-emerald-600 hover:bg-emerald-700 text-white',
             onClick: () => {
               r.status = 'returned';
-              r.returnedDate = formatDateTimeDisplay(new Date());
+              r.returnedDate = formatDateTimeIsoLocal(new Date());
               r.checkedIn = true;
               trackDiff('rental', 'upsert', r);
               reconcileEquipmentIdsAndStatus(false);
@@ -3835,7 +3631,7 @@ function readHistorySheet_(sheet) {
             label: `${targetRentals.length}件を返却完了にする`,
             className: 'bg-emerald-600 hover:bg-emerald-700 text-white',
             onClick: () => {
-              const nowStr = formatDateTimeDisplay(new Date());
+              const nowStr = formatDateTimeIsoLocal(new Date());
               const affectedPreIds = new Set();
               targetRentals.forEach((r) => {
                 r.status = 'returned';
@@ -4072,7 +3868,7 @@ function readHistorySheet_(sheet) {
     }
 
     // =========================================================================
-    // 14. 職員タブ5: カレンダー（表示月に稼働バーがある機材のみ表示・Wクリック詳細）
+    // 14. 職員タブ5: カレンダー（稼働バーの表示がある機材のみ・連続1本バー・Wクリック詳細）
     // =========================================================================
     function changeCalendarMonth(delta) {
       let m = state.calendarMonth + delta;
@@ -4105,12 +3901,15 @@ function readHistorySheet_(sheet) {
 
     function getCalendarEventsForEquipment(eq, now = new Date()) {
       const eqKey = getEquipmentKey(eq);
+      const eqIdNorm = normalizeText(eq.id);
       const events = [];
       const seenSyncIds = new Set();
 
       state.rentals.forEach((r) => {
-        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${normalizeText(r.equipmentId) || BULK_ID_LABEL}`;
-        if (rKey !== eqKey) return;
+        const rIdNorm = normalizeText(r.equipmentId) || BULK_ID_LABEL;
+        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${rIdNorm}`;
+        const isMatched = rKey === eqKey || (eqIdNorm !== BULK_ID_LABEL && rIdNorm === eqIdNorm);
+        if (!isMatched) return;
         seenSyncIds.add(r.syncId);
 
         let barState = 'active';
@@ -4166,8 +3965,10 @@ function readHistorySheet_(sheet) {
         const borrowerStr = `${req.studentId} ${req.studentName}`.trim();
         (req.assignedUnits || []).forEach((u) => {
           if (seenSyncIds.has(u.syncId)) return;
-          const uKey = `${normalizeText(u.equipmentName)}||${normalizeText(u.equipmentModel)}||${normalizeText(u.equipmentId) || BULK_ID_LABEL}`;
-          if (uKey !== eqKey) return;
+          const uIdNorm = normalizeText(u.equipmentId) || BULK_ID_LABEL;
+          const uKey = `${normalizeText(u.equipmentName)}||${normalizeText(u.equipmentModel)}||${uIdNorm}`;
+          const isMatched = uKey === eqKey || (eqIdNorm !== BULK_ID_LABEL && uIdNorm === eqIdNorm);
+          if (!isMatched) return;
 
           let barState = 'approved_waiting';
           let barLabel = '承認済・出庫待ち';
@@ -4269,8 +4070,8 @@ function readHistorySheet_(sheet) {
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const now = new Date();
 
-      const monthStartStr = formatDateTimeDisplay(new Date(year, month, 1, 0, 0));
-      const monthEndStr = formatDateTimeDisplay(new Date(year, month, daysInMonth, 23, 59));
+      const monthStartStr = formatDateTimeIsoLocal(new Date(year, month, 1, 0, 0));
+      const monthEndStr = formatDateTimeIsoLocal(new Date(year, month, daysInMonth, 23, 59));
 
       const categories = ['ALL', ...getAllCategories()];
       const catOptions = categories
@@ -4284,8 +4085,33 @@ function readHistorySheet_(sheet) {
 
       const q = normalizeText(state.calendarSearch).toLowerCase();
 
+      // マスタ上の機材＋貸出・予約データに存在するマスタ外機材を収集
+      const candidateEquipments = getSortedEquipments().map(({ eq }) => eq);
+      const knownIds = new Set(
+        candidateEquipments.map((eq) => normalizeText(eq.id)).filter((id) => id && id !== BULK_ID_LABEL)
+      );
+      const knownKeys = new Set(candidateEquipments.map((eq) => getEquipmentKey(eq)));
+
+      state.rentals.forEach((r) => {
+        const rId = normalizeText(r.equipmentId) || BULK_ID_LABEL;
+        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${rId}`;
+        if ((rId !== BULK_ID_LABEL && knownIds.has(rId)) || knownKeys.has(rKey)) return;
+        knownKeys.add(rKey);
+        if (rId !== BULK_ID_LABEL) knownIds.add(rId);
+        candidateEquipments.push(
+          normalizeEquipmentRecord({
+            id: rId,
+            name: r.equipmentName || rId,
+            model: r.equipmentModel || '',
+            category: 'その他',
+            totalQuantity: r.quantity || 1,
+            status: '利用可能',
+          })
+        );
+      });
+
       const equipmentRowsData = [];
-      getSortedEquipments().forEach(({ eq }) => {
+      candidateEquipments.forEach((eq) => {
         if (state.calendarCategory !== 'ALL' && eq.category !== state.calendarCategory) return;
 
         const allEvs = getCalendarEventsForEquipment(eq, now).filter((ev) => {
@@ -4294,21 +4120,45 @@ function readHistorySheet_(sheet) {
           return true;
         });
 
-        const monthEvs = allEvs.filter((ev) =>
-          isPeriodOverlapping(monthStartStr, monthEndStr, ev.startDate, ev.endDateForBar)
-        );
-        if (monthEvs.length === 0) return;
+        // 表示中のカレンダー月に重なるイベントのみ抽出
+        const monthEvents = allEvs
+          .filter((ev) => isPeriodOverlapping(monthStartStr, monthEndStr, ev.startDate, ev.endDateForBar))
+          .map((ev) => {
+            const sDt = parseDateTime(ev.startDate) || new Date(year, month, 1, 0, 0);
+            const eDt = parseDateTime(ev.endDateForBar) || sDt;
+
+            const mStart = new Date(year, month, 1, 0, 0);
+            const mEnd = new Date(year, month, daysInMonth, 23, 59);
+
+            const clampedStart = sDt.getTime() < mStart.getTime() ? mStart : sDt;
+            const clampedEnd = eDt.getTime() > mEnd.getTime() ? mEnd : eDt;
+
+            const startDayIdx = clampedStart.getDate() - 1;
+            const endDayIdx = Math.max(startDayIdx, clampedEnd.getDate() - 1);
+
+            return {
+              ...ev,
+              startDayIdx,
+              endDayIdx,
+              continuesLeft: sDt.getTime() < mStart.getTime(),
+              continuesRight: eDt.getTime() > mEnd.getTime(),
+            };
+          })
+          .sort((a, b) => a.startDayIdx - b.startDayIdx || b.endDayIdx - a.endDayIdx);
+
+        // 稼働バーの表示がある機材のみ表示する
+        if (monthEvents.length === 0) return;
 
         if (q) {
           const eqHit =
             eq.name.toLowerCase().includes(q) ||
             eq.id.toLowerCase().includes(q) ||
             eq.model.toLowerCase().includes(q);
-          const evHit = monthEvs.some((ev) => ev.borrower.toLowerCase().includes(q));
+          const evHit = monthEvents.some((ev) => ev.borrower.toLowerCase().includes(q));
           if (!eqHit && !evHit) return;
         }
 
-        equipmentRowsData.push({ eq, events: monthEvs });
+        equipmentRowsData.push({ eq, monthEvents });
       });
 
       const dayHeadersHtml = Array.from({ length: daysInMonth }, (_, i) => {
@@ -4338,33 +4188,9 @@ function readHistorySheet_(sheet) {
 
       const rowsHtml =
         equipmentRowsData.length === 0
-          ? `<div class="p-8 text-center text-xs font-bold text-slate-400">この月に稼働バーが表示される機材はありません</div>`
+          ? `<div class="p-8 text-center text-xs font-bold text-slate-400">この月に稼働バーの表示がある機材はありません</div>`
           : equipmentRowsData
-              .map(({ eq, events }) => {
-                const monthEvents = events
-                  .map((ev) => {
-                    const sDt = parseDateTime(ev.startDate) || new Date(year, month, 1, 0, 0);
-                    const eDt = parseDateTime(ev.endDateForBar) || sDt;
-
-                    const mStart = new Date(year, month, 1, 0, 0);
-                    const mEnd = new Date(year, month, daysInMonth, 23, 59);
-
-                    const clampedStart = sDt.getTime() < mStart.getTime() ? mStart : sDt;
-                    const clampedEnd = eDt.getTime() > mEnd.getTime() ? mEnd : eDt;
-
-                    const startDayIdx = clampedStart.getDate() - 1;
-                    const endDayIdx = Math.max(startDayIdx, clampedEnd.getDate() - 1);
-
-                    return {
-                      ...ev,
-                      startDayIdx,
-                      endDayIdx,
-                      continuesLeft: sDt.getTime() < mStart.getTime(),
-                      continuesRight: eDt.getTime() > mEnd.getTime(),
-                    };
-                  })
-                  .sort((a, b) => a.startDayIdx - b.startDayIdx || b.endDayIdx - a.endDayIdx);
-
+              .map(({ eq, monthEvents }) => {
                 const lanes = [];
                 monthEvents.forEach((ev) => {
                   let placed = false;
@@ -4382,7 +4208,7 @@ function readHistorySheet_(sheet) {
                 });
 
                 const laneCount = Math.max(1, lanes.length);
-                const rowHeightPx = Math.max(44, laneCount * 24 + 14);
+                const rowHeightPx = Math.max(40, laneCount * 22 + 12);
 
                 const bgGridCells = Array.from({ length: daysInMonth }, (_, i) => {
                   const d = new Date(year, month, i + 1);
@@ -4399,16 +4225,16 @@ function readHistorySheet_(sheet) {
                       .map((ev) => {
                         const leftPct = (ev.startDayIdx / daysInMonth) * 100;
                         const widthPct = ((ev.endDayIdx - ev.startDayIdx + 1) / daysInMonth) * 100;
-                        const topPx = 7 + laneIdx * 24;
+                        const topPx = 6 + laneIdx * 22;
                         const roundCls = `${ev.continuesLeft ? '' : 'rounded-l-full'} ${ev.continuesRight ? '' : 'rounded-r-full'}`;
                         const colorCls = barColorMap[ev.barState] || barColorMap.active;
+                        const barTitle = `【${ev.barLabel}】${ev.borrower}（${formatDateTimeDisplay(ev.startDate)} 〜 ${formatDateTimeDisplay(ev.dueDate)}）※ダブルクリックで詳細表示`;
 
                         return `
                           <div ondblclick="openCalendarEventDetailModal('${escapeJsAttr(ev.syncId)}')"
-                            title="${escapeHtml(ev.barLabel)} | ${escapeHtml(ev.borrower)} (${escapeHtml(formatDateTimeDisplay(ev.startDate))} 〜 ${escapeHtml(formatDateTimeDisplay(ev.dueDate))}) ※ダブルクリックで詳細"
-                            style="left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px); top: ${topPx}px; height: 18px;"
-                            class="absolute cursor-pointer transition shadow-2xs flex items-center px-2 overflow-hidden text-[10px] font-extrabold text-white whitespace-nowrap ${roundCls} ${colorCls}">
-                            ${escapeHtml(ev.barLabel)}・${escapeHtml(ev.borrower)}
+                            title="${escapeHtml(barTitle)}"
+                            style="left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px); min-width: 14px; top: ${topPx}px; height: 16px;"
+                            class="absolute z-10 cursor-pointer transition shadow-2xs ${roundCls} ${colorCls}">
                           </div>
                         `;
                       })
@@ -4474,7 +4300,7 @@ function readHistorySheet_(sheet) {
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 text-white font-bold">延滞中</span>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600/85 text-white font-bold">返却済</span>
             </div>
-            <span class="text-slate-500 font-bold">※ 稼働バーがある機材のみ表示／バーを<strong>ダブルクリック</strong>で詳細表示</span>
+            <span class="text-slate-500 font-bold">※ バーを<strong>ダブルクリック</strong>すると貸出人や利用時間を確認できます</span>
           </div>
         </div>
 
@@ -4495,7 +4321,7 @@ function readHistorySheet_(sheet) {
     }
 
     // =========================================================================
-    // 15. 職員タブ6: 返却履歴
+    // 15. 職員タブ6: 返却履歴（件数表記・機材名/型番非表示・Wクリック展開・削除連動）
     // =========================================================================
     function toggleHistoryGroup(groupKey) {
       state.historyExpandedGroups[groupKey] = !state.historyExpandedGroups[groupKey];
@@ -4740,19 +4566,22 @@ function readHistorySheet_(sheet) {
                               <td class="py-3 px-3.5 text-slate-600">${escapeHtml(first.note || '-')}</td>
                               <td class="py-3 px-3.5 text-right whitespace-nowrap">
                                 <button type="button" onclick="deleteSingleRentalRecord('${escapeJsAttr(first.syncId)}')"
-                                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">削除</button>
+                                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                  削除
+                                </button>
                               </td>
                             </tr>
                           `;
                         }
 
-                        const groupHeaderRow = `
+                        const extraCount = grp.items.length - 1;
+                        const summaryRow = `
                           <tr ondblclick="toggleHistoryGroup('${escapeJsAttr(grp.key)}')"
-                            title="ダブルクリックで個別機材の内訳を開閉"
+                            title="ダブルクリックで全 ${grp.items.length} 点の内訳を開閉"
                             class="hover:bg-indigo-50/40 cursor-pointer select-none transition ${
                               allGroupSelected ? 'bg-rose-50/30' : isExpanded ? 'bg-indigo-50/30' : ''
                             }">
-                            <td class="py-3 px-3 text-center" ondblclick="event.stopPropagation()">
+                            <td class="py-3 px-3 text-center" onclick="event.stopPropagation()" ondblclick="event.stopPropagation()">
                               <input type="checkbox" ${allGroupSelected ? 'checked' : ''}
                                 onchange="toggleHistoryGroupSelection('${escapeJsAttr(grp.key)}', this.checked)"
                                 class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer" />
@@ -4761,7 +4590,8 @@ function readHistorySheet_(sheet) {
                               <div class="flex items-center gap-1.5">
                                 <span class="text-[10px] font-black text-indigo-600">${isExpanded ? '▼' : '▶'}</span>
                                 <span class="font-mono font-black text-indigo-700">${escapeHtml(first.equipmentId)}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-100 text-indigo-800">他${grp.items.length - 1}件</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-100 text-indigo-800">他${extraCount}件</span>
+                                <span class="text-[11px] font-bold text-indigo-600">（計${grp.items.length}点・Wクリックで展開）</span>
                               </div>
                             </td>
                             <td class="py-3 px-3.5 font-extrabold text-slate-800">計 ${totalQty}</td>
@@ -4778,18 +4608,24 @@ function readHistorySheet_(sheet) {
                                 ${isExpanded ? 'Wクリックで閉じる' : 'Wクリックで詳細'}
                               </span>
                               <button type="button" onclick="event.stopPropagation();deleteHistoryGroupRecords('${escapeJsAttr(grp.key)}')"
-                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">一括削除</button>
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                一括削除
+                              </button>
                             </td>
                           </tr>
                         `;
 
-                        if (!isExpanded) return groupHeaderRow;
+                        if (!isExpanded) return summaryRow;
 
-                        const childRows = grp.items
+                        const detailRows = grp.items
                           .map((item, idx) => {
                             const itemChecked = Boolean(state.historySelectedIds[item.syncId]);
+                            const masterEq = state.equipments.find(
+                              (e) => e.id === item.equipmentId && (!item.equipmentName || e.name === item.equipmentName)
+                            );
+                            const modelText = normalizeText(item.equipmentModel || (masterEq && masterEq.model) || '');
                             return `
-                              <tr class="bg-slate-50/90 hover:bg-slate-100/70 ${itemChecked ? 'bg-rose-50/30' : ''}">
+                              <tr class="bg-slate-50/80 hover:bg-slate-100/70 ${itemChecked ? 'bg-rose-50/40' : ''}">
                                 <td class="py-2.5 px-3 text-center border-l-4 border-indigo-400">
                                   <input type="checkbox" ${itemChecked ? 'checked' : ''}
                                     onchange="toggleHistoryItemSelection('${escapeJsAttr(item.syncId)}', this.checked)"
@@ -4798,23 +4634,29 @@ function readHistorySheet_(sheet) {
                                 <td class="py-2.5 pl-4 pr-3.5 whitespace-nowrap">
                                   <span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>
                                   <span class="font-mono font-black text-indigo-700">${escapeHtml(item.equipmentId)}</span>
+                                  ${
+                                    modelText
+                                      ? `<span class="ml-2 px-2 py-0.5 rounded bg-slate-200/80 text-slate-800 font-sans text-[11px] font-extrabold">${escapeHtml(modelText)}</span>`
+                                      : ''
+                                  }
                                 </td>
                                 <td class="py-2.5 px-3.5 font-bold text-slate-700">${item.quantity}</td>
-                                <td colspan="3" class="py-2.5 px-3.5 text-slate-700">
-                                  <span class="font-extrabold text-slate-900">${escapeHtml(item.equipmentName)}</span>
-                                  ${item.equipmentModel ? `<span class="text-[11px] text-slate-500 ml-1">(${escapeHtml(item.equipmentModel)})</span>` : ''}
-                                </td>
-                                <td class="py-2.5 px-3.5 text-slate-500">${escapeHtml(item.note || '-')}</td>
+                                <td class="py-2.5 px-3.5 text-[11px] text-slate-400">└ 同上</td>
+                                <td class="py-2.5 px-3.5 text-[11px] text-slate-400">└ 同上</td>
+                                <td class="py-2.5 px-3.5 text-[11px] text-slate-400">└ 同上</td>
+                                <td class="py-2.5 px-3.5 text-slate-600">${escapeHtml(item.note || '-')}</td>
                                 <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
                                   <button type="button" onclick="deleteSingleRentalRecord('${escapeJsAttr(item.syncId)}')"
-                                    class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">削除</button>
+                                    class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                    削除
+                                  </button>
                                 </td>
                               </tr>
                             `;
                           })
                           .join('');
 
-                        return groupHeaderRow + childRows;
+                        return summaryRow + detailRows;
                       })
                       .join('')}
                   </tbody>
@@ -4825,46 +4667,41 @@ function readHistorySheet_(sheet) {
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-slate-600">
-              返却完了件数: <strong>${totalCaseCount}</strong> 件（複数機材は<strong>ダブルクリック</strong>で詳細展開）
-            </span>
-            <button type="button" ${selectedCount === 0 ? 'disabled' : ''} onclick="deleteSelectedHistoryRecords()"
-              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
-                selectedCount > 0
-                  ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-              }">
-              選択した履歴を削除（${selectedCount}）
-            </button>
-            <button type="button" ${totalCaseCount === 0 ? 'disabled' : ''} onclick="deleteAllHistoryRecords()"
-              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
-                totalCaseCount > 0
-                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-              }">
-              全履歴を削除
-            </button>
+            <span class="text-xs font-extrabold text-slate-700">返却履歴一覧（全 ${totalCaseCount} 件）</span>
+            <span class="text-[11px] text-slate-400">※ 同一日時・同一貸出人は1行に集約（Wクリックで展開）／削除するとカレンダーからも消去されます</span>
           </div>
-          <input type="text" id="historySearchInput" value="${escapeHtml(state.historySearch)}"
-            oninput="state.historySearch=this.value;renderWithFocusPreserved(renderHistoryView)"
-            placeholder="管理番号・貸出人・目的で検索..."
-            class="w-full sm:w-64 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex flex-wrap items-center gap-2">
+            ${
+              selectedCount > 0
+                ? `<button type="button" onclick="deleteSelectedHistoryRecords()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-2xs">
+                    選択した ${selectedCount} 件を削除
+                  </button>`
+                : ''
+            }
+            ${
+              totalCaseCount > 0
+                ? `<button type="button" onclick="deleteAllHistoryRecords()"
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">
+                    返却履歴を全削除
+                  </button>`
+                : ''
+            }
+            <input type="text" id="historySearchInput" value="${escapeHtml(state.historySearch)}"
+              oninput="state.historySearch=this.value;renderWithFocusPreserved(renderHistoryView)"
+              placeholder="管理番号・貸出人・備考で検索..."
+              class="w-full sm:w-64 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
         </div>
         ${tableHtml}
       `;
     }
 
     // =========================================================================
-    // 16. 職員タブ7: 機材マスタ管理（ジャンル集約・ダブルクリック展開）
+    // 16. 職員タブ7: 機材マスタ管理
     // =========================================================================
-    function toggleMasterGenreGroup(genreKey) {
-      state.masterExpandedGroups[genreKey] = !state.masterExpandedGroups[genreKey];
-      renderMasterView();
-    }
-
     function renderMasterView() {
       const container = document.getElementById('staffTabContent');
-      const q = normalizeText(state.masterSearch).toLowerCase();
       const categories = ['ALL', ...getAllCategories()];
       const catOptions = categories
         .map(
@@ -4875,43 +4712,31 @@ function readHistorySheet_(sheet) {
         )
         .join('');
 
-      const list = getSortedEquipments().filter(({ eq }) => {
+      const q = normalizeText(state.masterSearch).toLowerCase();
+      const sorted = getSortedEquipments().filter(({ eq }) => {
         if (state.masterCategory !== 'ALL' && eq.category !== state.masterCategory) return false;
         if (!q) return true;
         return (
           eq.id.toLowerCase().includes(q) ||
           eq.name.toLowerCase().includes(q) ||
           eq.model.toLowerCase().includes(q) ||
-          eq.category.toLowerCase().includes(q)
+          eq.category.toLowerCase().includes(q) ||
+          eq.note.toLowerCase().includes(q)
         );
       });
 
-      const genreMap = new Map();
-      list.forEach(({ eq, key }) => {
-        const gKey = `${eq.category}||${eq.name}`;
-        if (!genreMap.has(gKey)) {
-          genreMap.set(gKey, {
-            key: gKey,
-            category: eq.category,
-            name: eq.name,
-            items: [],
-          });
-        }
-        genreMap.get(gKey).items.push({ eq, key });
-      });
-      const genreGroups = Array.from(genreMap.values());
-
-      const rowsHtml =
-        genreGroups.length === 0
-          ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">条件に一致する機材がありません</div>`
+      const tableHtml =
+        sorted.length === 0
+          ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">該当する機材マスタがありません</div>`
           : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
               <div class="overflow-x-auto custom-scroll">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
-                      <th class="py-3 px-3.5">カテゴリ / 管理番号</th>
-                      <th class="py-3 px-3.5">機材名</th>
-                      <th class="py-3 px-3.5">型番・ラインナップ</th>
+                      <th class="py-3 px-3.5">順序</th>
+                      <th class="py-3 px-3.5">管理番号</th>
+                      <th class="py-3 px-3.5">機材名・型番</th>
+                      <th class="py-3 px-3.5">カテゴリ</th>
                       <th class="py-3 px-3.5">保有数量</th>
                       <th class="py-3 px-3.5">ステータス</th>
                       <th class="py-3 px-3.5">備考・付属品</th>
@@ -4919,92 +4744,47 @@ function readHistorySheet_(sheet) {
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100">
-                    ${genreGroups
-                      .map((grp) => {
-                        const isExpanded = q ? true : Boolean(state.masterExpandedGroups[grp.key]);
-                        const totalUnits = grp.items.reduce((sum, x) => sum + Number(x.eq.totalQuantity || 1), 0);
-                        const availUnits = grp.items.reduce(
-                          (sum, x) => (x.eq.status === '利用可能' ? sum + Number(x.eq.totalQuantity || 1) : sum),
-                          0
-                        );
-                        const uniqueModels = Array.from(new Set(grp.items.map((x) => x.eq.model).filter(Boolean)));
-                        const modelSummary =
-                          uniqueModels.length === 0
-                            ? '-'
-                            : uniqueModels.length <= 2
-                            ? uniqueModels.join(' / ')
-                            : `${uniqueModels[0]} 他${uniqueModels.length - 1}種`;
-
-                        const genreStatusBadge =
-                          availUnits === totalUnits
-                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">全${totalUnits}台 利用可能</span>`
-                            : availUnits > 0
-                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">利用可能 ${availUnits}/${totalUnits}台</span>`
-                            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800">全機停止中</span>`;
-
-                        const headerRow = `
-                          <tr ondblclick="toggleMasterGenreGroup('${escapeJsAttr(grp.key)}')"
-                            title="ダブルクリックで個別機材（管理番号）一覧を開閉"
-                            class="hover:bg-indigo-50/50 cursor-pointer select-none transition ${
-                              isExpanded ? 'bg-indigo-50/35' : ''
-                            }">
-                            <td class="py-3 px-3.5 whitespace-nowrap">
-                              <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-black text-indigo-600">${isExpanded ? '▼' : '▶'}</span>
-                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">${escapeHtml(grp.category)}</span>
-                              </div>
+                    ${sorted
+                      .map(({ eq, key }, idx) => {
+                        const stCls =
+                          eq.status === '利用可能'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : eq.status === 'メンテナンス中'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-rose-100 text-rose-800';
+                        return `
+                          <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-3.5 whitespace-nowrap">
+                              <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="moveEquipmentSortOrder('${escapeJsAttr(key)}', -1)"
+                                class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">↑</button>
+                              <button type="button" ${idx === sorted.length - 1 ? 'disabled' : ''} onclick="moveEquipmentSortOrder('${escapeJsAttr(key)}', 1)"
+                                class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">↓</button>
                             </td>
-                            <td class="py-3 px-3.5 font-extrabold text-slate-900">
-                              ${escapeHtml(grp.name)}
-                              <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">
-                                ${grp.items.length}登録
-                              </span>
+                            <td class="py-2.5 px-3.5 font-mono font-black text-indigo-700 whitespace-nowrap">${escapeHtml(eq.id)}</td>
+                            <td class="py-2.5 px-3.5">
+                              <div class="font-extrabold text-slate-900">${escapeHtml(eq.name)}</div>
+                              ${eq.model ? `<div class="text-[11px] text-slate-500">${escapeHtml(eq.model)}</div>` : ''}
                             </td>
-                            <td class="py-3 px-3.5 text-slate-600">${escapeHtml(modelSummary)}</td>
-                            <td class="py-3 px-3.5 font-extrabold text-slate-800">計 ${totalUnits}</td>
-                            <td class="py-3 px-3.5 whitespace-nowrap">${genreStatusBadge}</td>
-                            <td class="py-3 px-3.5 text-slate-400 text-[11px]">
-                              ${isExpanded ? 'Wクリックで閉じる' : 'Wクリックで個別機材を表示'}
+                            <td class="py-2.5 px-3.5 whitespace-nowrap">
+                              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">${escapeHtml(eq.category)}</span>
                             </td>
-                            <td class="py-3 px-3.5 text-right whitespace-nowrap" ondblclick="event.stopPropagation()">
-                              <button type="button" onclick="openNewEquipmentForGenre('${escapeJsAttr(grp.category)}', '${escapeJsAttr(grp.name)}')"
-                                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200">
-                                ＋ 同ジャンル追加
+                            <td class="py-2.5 px-3.5 font-bold">${eq.totalQuantity}</td>
+                            <td class="py-2.5 px-3.5 whitespace-nowrap">
+                              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${stCls}">${escapeHtml(eq.status)}</span>
+                            </td>
+                            <td class="py-2.5 px-3.5 text-slate-600 max-w-xs truncate">${escapeHtml(eq.note || '-')}</td>
+                            <td class="py-2.5 px-3.5 text-right whitespace-nowrap space-x-1">
+                              <button type="button" onclick="openEquipmentModal('${escapeJsAttr(key)}')"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+                                編集
+                              </button>
+                              <button type="button" onclick="deleteEquipmentMasterItem('${escapeJsAttr(key)}')"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                削除
                               </button>
                             </td>
                           </tr>
                         `;
-
-                        if (!isExpanded) return headerRow;
-
-                        const childRows = grp.items
-                          .map(({ eq, key }) => {
-                            const stBadge =
-                              eq.status === '利用可能'
-                                ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">利用可能</span>`
-                                : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">${escapeHtml(eq.status)}</span>`;
-                            return `
-                              <tr class="bg-slate-50/90 hover:bg-slate-100/80">
-                                <td class="py-2.5 pl-7 pr-3.5 font-mono font-black text-indigo-700 whitespace-nowrap border-l-4 border-indigo-400">
-                                  ${escapeHtml(eq.id)}
-                                </td>
-                                <td class="py-2.5 px-3.5 font-bold text-slate-800">${escapeHtml(eq.name)}</td>
-                                <td class="py-2.5 px-3.5 text-slate-600">${escapeHtml(eq.model || '-')}</td>
-                                <td class="py-2.5 px-3.5 font-bold">${eq.totalQuantity}</td>
-                                <td class="py-2.5 px-3.5 whitespace-nowrap">${stBadge}</td>
-                                <td class="py-2.5 px-3.5 text-slate-500 max-w-xs truncate">${escapeHtml(eq.note || '-')}</td>
-                                <td class="py-2.5 px-3.5 text-right whitespace-nowrap space-x-1">
-                                  <button type="button" onclick="openEditEquipmentModal('${escapeJsAttr(key)}')"
-                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 hover:bg-slate-100 text-slate-700">編集</button>
-                                  <button type="button" onclick="deleteEquipmentMasterItem('${escapeJsAttr(key)}')"
-                                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">削除</button>
-                                </td>
-                              </tr>
-                            `;
-                          })
-                          .join('');
-
-                        return headerRow + childRows;
                       })
                       .join('')}
                   </tbody>
@@ -5015,58 +4795,56 @@ function readHistorySheet_(sheet) {
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openEquipmentModal('')"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs">
+              ＋ 新規機材を追加
+            </button>
+            <span class="text-xs font-bold text-slate-500">登録機材数: ${state.equipments.length} 件</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
             <select onchange="state.masterCategory=this.value;renderMasterView()" class="h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
               ${catOptions}
             </select>
             <input type="text" id="masterSearchInput" value="${escapeHtml(state.masterSearch)}"
               oninput="state.masterSearch=this.value;renderWithFocusPreserved(renderMasterView)"
               placeholder="管理番号・機材名・型番で検索..."
-              class="w-full sm:w-56 h-9 px-3 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="hidden md:inline text-[11px] font-bold text-slate-500">※ ジャンル行をダブルクリックで個別機材を展開</span>
-            <button type="button" onclick="openNewEquipmentModal()"
-              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs">
-              ＋ 機材を新規登録
-            </button>
+              class="w-full sm:w-64 h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
-        ${rowsHtml}
+        ${tableHtml}
       `;
     }
 
-    function openNewEquipmentModal() {
-      document.getElementById('eqModalTitle').textContent = '機材マスタの新規登録';
-      document.getElementById('eqEditOriginalKey').value = '';
-      document.getElementById('eqInputId').value = '';
-      document.getElementById('eqInputName').value = '';
-      document.getElementById('eqInputModel').value = '';
-      document.getElementById('eqInputCategory').value = 'カメラ';
-      document.getElementById('eqInputQty').value = '1';
-      document.getElementById('eqInputStatus').value = '利用可能';
-      document.getElementById('eqInputNote').value = '';
-      document.getElementById('equipmentModal').classList.remove('hidden');
+    function moveEquipmentSortOrder(eqKey, delta) {
+      const sorted = getSortedEquipments();
+      const idx = sorted.findIndex((x) => x.key === eqKey);
+      const swapIdx = idx + delta;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= sorted.length) return;
+
+      sorted.forEach((item, i) => {
+        item.eq.sortOrder = (i + 1) * 10;
+      });
+      const tmp = sorted[idx].eq.sortOrder;
+      sorted[idx].eq.sortOrder = sorted[swapIdx].eq.sortOrder;
+      sorted[swapIdx].eq.sortOrder = tmp;
+
+      trackDiff('equipment', 'upsert', sorted[idx].eq);
+      trackDiff('equipment', 'upsert', sorted[swapIdx].eq);
+      scheduleDiffPush();
+      renderMasterView();
     }
 
-    function openNewEquipmentForGenre(category, name) {
-      openNewEquipmentModal();
-      document.getElementById('eqModalTitle').textContent = `「${name}」ジャンルの個体追加`;
-      document.getElementById('eqInputCategory').value = category || 'その他';
-      document.getElementById('eqInputName').value = name || '';
-    }
-
-    function openEditEquipmentModal(eqKey) {
-      const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
-      if (!eq) return;
-      document.getElementById('eqModalTitle').textContent = `機材マスタの編集（${eq.id}）`;
-      document.getElementById('eqEditOriginalKey').value = eqKey;
-      document.getElementById('eqInputId').value = eq.id === BULK_ID_LABEL ? '' : eq.id;
-      document.getElementById('eqInputName').value = eq.name;
-      document.getElementById('eqInputModel').value = eq.model;
-      document.getElementById('eqInputCategory').value = eq.category;
-      document.getElementById('eqInputQty').value = String(eq.totalQuantity);
-      document.getElementById('eqInputStatus').value = eq.status;
-      document.getElementById('eqInputNote').value = eq.note;
+    function openEquipmentModal(eqKey = '') {
+      const existing = eqKey ? state.equipments.find((e) => getEquipmentKey(e) === eqKey) : null;
+      document.getElementById('eqModalTitle').textContent = existing ? '機材マスタの編集' : '新規機材の登録';
+      document.getElementById('eqEditOriginalKey').value = existing ? eqKey : '';
+      document.getElementById('eqInputId').value = existing && existing.id !== BULK_ID_LABEL ? existing.id : '';
+      document.getElementById('eqInputName').value = existing ? existing.name : '';
+      document.getElementById('eqInputModel').value = existing ? existing.model : '';
+      document.getElementById('eqInputCategory').value = existing ? existing.category : 'カメラ';
+      document.getElementById('eqInputQty').value = existing ? existing.totalQuantity : 1;
+      document.getElementById('eqInputStatus').value = existing ? existing.status : '利用可能';
+      document.getElementById('eqInputNote').value = existing ? existing.note : '';
       document.getElementById('equipmentModal').classList.remove('hidden');
     }
 
@@ -5076,7 +4854,14 @@ function readHistorySheet_(sheet) {
 
     function saveEquipmentMasterItem() {
       const origKey = document.getElementById('eqEditOriginalKey').value;
+      const id = normalizeText(document.getElementById('eqInputId').value) || BULK_ID_LABEL;
       const name = normalizeText(document.getElementById('eqInputName').value);
+      const model = normalizeText(document.getElementById('eqInputModel').value);
+      const category = normalizeText(document.getElementById('eqInputCategory').value) || 'その他';
+      const totalQuantity = Math.max(1, Number(document.getElementById('eqInputQty').value || 1));
+      const status = normalizeText(document.getElementById('eqInputStatus').value) || '利用可能';
+      const note = normalizeText(document.getElementById('eqInputNote').value);
+
       if (!name) {
         showToast('機材名を入力してください', 'error');
         return;
@@ -5084,52 +4869,48 @@ function readHistorySheet_(sheet) {
 
       const maxOrder = state.equipments.reduce((m, e) => Math.max(m, Number(e.sortOrder || 0)), 0);
       const existing = origKey ? state.equipments.find((e) => getEquipmentKey(e) === origKey) : null;
-
-      const updated = normalizeEquipmentRecord({
-        id: normalizeText(document.getElementById('eqInputId').value) || BULK_ID_LABEL,
+      const newRec = normalizeEquipmentRecord({
+        id,
         name,
-        model: normalizeText(document.getElementById('eqInputModel').value),
-        category: normalizeText(document.getElementById('eqInputCategory').value) || 'その他',
-        totalQuantity: Math.max(1, Number(document.getElementById('eqInputQty').value || 1)),
-        status: document.getElementById('eqInputStatus').value || '利用可能',
-        note: normalizeText(document.getElementById('eqInputNote').value),
+        model,
+        category,
+        totalQuantity,
+        status,
+        note,
         sortOrder: existing ? existing.sortOrder : maxOrder + 10,
       });
+      const newKey = getEquipmentKey(newRec);
 
-      const newKey = getEquipmentKey(updated);
       const dup = state.equipments.find((e) => getEquipmentKey(e) === newKey && getEquipmentKey(e) !== origKey);
       if (dup) {
-        showToast('同じ「機材名・型番・管理番号」の機材がすでに登録されています', 'error');
+        showToast('同じ「機材名・型番・管理番号」の組み合わせが既に存在します', 'error');
         return;
       }
 
-      if (origKey) {
-        const idx = state.equipments.findIndex((e) => getEquipmentKey(e) === origKey);
-        if (idx >= 0) {
-          state.equipments[idx] = updated;
-        }
-        if (origKey !== newKey) {
-          trackDiff('equipment', 'delete', origKey);
-        }
-      } else {
-        state.equipments.push(updated);
+      if (origKey && origKey !== newKey) {
+        trackDiff('equipment', 'delete', origKey);
       }
 
-      state.masterExpandedGroups[`${updated.category}||${updated.name}`] = true;
+      if (existing) {
+        const idx = state.equipments.findIndex((e) => getEquipmentKey(e) === origKey);
+        if (idx >= 0) state.equipments[idx] = newRec;
+      } else {
+        state.equipments.push(newRec);
+      }
 
-      trackDiff('equipment', 'upsert', updated);
+      trackDiff('equipment', 'upsert', newRec);
       scheduleDiffPush();
       closeEquipmentModal();
       renderStaffView();
-      showToast(`機材「${updated.id} ${updated.name}」を保存しました`, 'success');
+      showToast('機材マスタを保存しました', 'success');
     }
 
     function deleteEquipmentMasterItem(eqKey) {
       const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
       if (!eq) return;
       openCustomModal({
-        title: '機材マスタの削除',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700">機材マスタから <strong>${escapeHtml(eq.id)} ${escapeHtml(eq.name)}</strong> を削除しますか？</p>`,
+        title: '機材の削除確認',
+        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>${escapeHtml(eq.id)} ${escapeHtml(eq.name)}</strong> を機材マスタから削除しますか？</p>`,
         buttons: [
           { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
           {
@@ -5141,7 +4922,7 @@ function readHistorySheet_(sheet) {
               scheduleDiffPush();
               closeCustomModal();
               renderStaffView();
-              showToast('機材を削除しました', 'info');
+              showToast('機材マスタから削除しました', 'info');
             },
           },
         ],
@@ -5149,187 +4930,95 @@ function readHistorySheet_(sheet) {
     }
 
     // =========================================================================
-    // 17. 新規貸出 / 予約モーダル & 期間編集モーダル（職員直接操作）
-    //     ※ 機材名でジャンル分け＋ダブルクリックで展開・折りたたみ
+    // 17. 新規貸出 / 予約モーダル & 期間編集モーダル（職員用）
     // =========================================================================
     let newRentalSelectedKeys = new Set();
-    let newRentalExpandedNames = {};
-
-    function onNrDatePickerChanged() {
-      refreshNewRentalEquipmentList();
-    }
 
     function openNewRentalModal() {
       newRentalSelectedKeys = new Set();
-      newRentalExpandedNames = {};
-      document.getElementById('nrBorrower').value = '';
-      document.getElementById('nrNote').value = '';
-      document.getElementById('nrEqSearch').value = '';
-
       const base = new Date();
       base.setMinutes(0, 0, 0);
       const end = new Date(base.getTime() + 24 * 60 * 60 * 1000);
-      document.getElementById('nrStartDatePickerWrap').innerHTML = renderJpDateTimeField(
-        'nrStartPicker',
-        formatDateTimeDisplay(base),
-        'onNrDatePickerChanged'
-      );
-      document.getElementById('nrDueDatePickerWrap').innerHTML = renderJpDateTimeField(
-        'nrDuePicker',
-        formatDateTimeDisplay(end),
-        'onNrDatePickerChanged'
-      );
 
+      document.getElementById('nrBorrower').value = '';
+      document.getElementById('nrNote').value = '';
+      document.getElementById('nrStartDate').value = formatDateTimeIsoLocal(base);
+      document.getElementById('nrDueDate').value = formatDateTimeIsoLocal(end);
+      document.getElementById('nrEqSearch').value = '';
       refreshNewRentalEquipmentList();
       document.getElementById('newRentalModal').classList.remove('hidden');
     }
 
     function closeNewRentalModal() {
-      closeJpDateTimePicker();
       document.getElementById('newRentalModal').classList.add('hidden');
     }
 
-    function toggleNewRentalGenreName(nameKey) {
-      newRentalExpandedNames[nameKey] = !newRentalExpandedNames[nameKey];
-      refreshNewRentalEquipmentList();
-    }
-
-    function toggleNewRentalUnitSelection(eqKey, checked) {
+    function toggleNewRentalSelectKey(eqKey, checked) {
       if (checked) newRentalSelectedKeys.add(eqKey);
       else newRentalSelectedKeys.delete(eqKey);
-      refreshNewRentalEquipmentList();
+      document.getElementById('nrSelectedCount').textContent = `選択中: ${newRentalSelectedKeys.size} 点`;
     }
 
     function refreshNewRentalEquipmentList() {
-      const startDate = getJpPickerValue('nrStartPicker');
-      const dueDate = getJpPickerValue('nrDuePicker');
+      const startDate = document.getElementById('nrStartDate').value;
+      const dueDate = document.getElementById('nrDueDate').value;
       const q = normalizeText(document.getElementById('nrEqSearch').value).toLowerCase();
       const listEl = document.getElementById('nrEquipmentList');
 
-      const filteredUnits = getSortedEquipments().filter(({ eq }) => {
+      const sorted = getSortedEquipments().filter(({ eq }) => {
         if (!q) return true;
         return (
           eq.id.toLowerCase().includes(q) ||
           eq.name.toLowerCase().includes(q) ||
-          eq.model.toLowerCase().includes(q) ||
-          eq.category.toLowerCase().includes(q)
+          eq.model.toLowerCase().includes(q)
         );
       });
 
-      const genreMap = new Map();
-      filteredUnits.forEach(({ eq, key }) => {
-        const gName = eq.name;
-        if (!genreMap.has(gName)) {
-          genreMap.set(gName, {
-            name: gName,
-            categories: new Set(),
-            units: [],
-          });
-        }
-        const g = genreMap.get(gName);
-        g.categories.add(eq.category);
-        g.units.push({ eq, key });
-      });
-
-      if (genreMap.size === 0) {
-        listEl.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-400">条件に一致する機材がありません</div>`;
-      } else {
-        listEl.innerHTML = Array.from(genreMap.values())
-          .map((grp) => {
-            const isExpanded = q ? true : Boolean(newRentalExpandedNames[grp.name]);
-            const catLabel = Array.from(grp.categories).join(' / ');
-            let availUnitsCount = 0;
-            let selectedInGenreCount = 0;
-
-            const unitDetails = grp.units.map(({ eq, key }) => {
-              const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
-              const isAvail = info.availableQty > 0;
-              if (isAvail) availUnitsCount += 1;
-              if (!isAvail && newRentalSelectedKeys.has(key)) {
-                newRentalSelectedKeys.delete(key);
-              }
-              const isChecked = newRentalSelectedKeys.has(key);
-              if (isChecked) selectedInGenreCount += 1;
-              return { eq, key, info, isAvail, isChecked };
-            });
-
-            const headerRow = `
-              <div ondblclick="toggleNewRentalGenreName('${escapeJsAttr(grp.name)}')"
-                title="ダブルクリックでこの機材名の個別機材を開閉"
-                class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none transition ${
-                  isExpanded ? 'bg-indigo-50/70' : 'bg-white hover:bg-slate-50'
-                }">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <span class="text-xs font-black text-indigo-600 w-3.5 shrink-0">${isExpanded ? '▼' : '▶'}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(catLabel)}</span>
-                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(grp.name)}</span>
-                  ${
-                    selectedInGenreCount > 0
-                      ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-indigo-600 text-white shrink-0">選択中: ${selectedInGenreCount}台</span>`
-                      : ''
-                  }
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-[11px] font-extrabold ${availUnitsCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">
-                    空き ${availUnitsCount} / ${grp.units.length} 台
-                  </span>
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600">
-                    ${isExpanded ? 'Wクリックで閉じる' : 'Wクリックで展開'}
-                  </span>
-                </div>
+      listEl.innerHTML = sorted
+        .map(({ eq, key }) => {
+          const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
+          const isAvail = info.availableQty > 0;
+          if (!isAvail && newRentalSelectedKeys.has(key)) {
+            newRentalSelectedKeys.delete(key);
+          }
+          const checked = newRentalSelectedKeys.has(key);
+          return `
+            <label class="p-2.5 flex items-center justify-between gap-2 text-xs ${
+              isAvail ? 'hover:bg-slate-50 cursor-pointer' : 'bg-slate-50 opacity-60 cursor-not-allowed'
+            }">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" ${checked ? 'checked' : ''} ${!isAvail ? 'disabled' : ''}
+                  onchange="toggleNewRentalSelectKey('${escapeJsAttr(key)}', this.checked)"
+                  class="w-4 h-4 rounded text-indigo-600" />
+                <span class="font-mono font-black text-indigo-700 shrink-0">${escapeHtml(eq.id)}</span>
+                <span class="font-extrabold text-slate-900 truncate">${escapeHtml(eq.name)}</span>
+                ${eq.model ? `<span class="text-slate-500 truncate">(${escapeHtml(eq.model)})</span>` : ''}
               </div>
-            `;
-
-            const childRows = isExpanded
-              ? `<div ondblclick="event.stopPropagation()" class="divide-y divide-slate-100 bg-slate-50/80 border-t border-slate-100">
-                  ${unitDetails
-                    .map(
-                      ({ eq, key, info, isAvail, isChecked }) => `
-                        <label class="py-2.5 pl-8 pr-3.5 flex items-center justify-between gap-2 ${
-                          isAvail ? 'cursor-pointer hover:bg-indigo-50/50' : 'opacity-55 cursor-not-allowed'
-                        }">
-                          <div class="flex items-center gap-2.5 min-w-0">
-                            <input type="checkbox" ${isChecked ? 'checked' : ''} ${!isAvail ? 'disabled' : ''}
-                              onchange="toggleNewRentalUnitSelection('${escapeJsAttr(key)}', this.checked)"
-                              class="w-4 h-4 rounded text-indigo-600" />
-                            <div class="truncate">
-                              <span class="font-mono font-black text-indigo-700 mr-1.5">${escapeHtml(eq.id)}</span>
-                              <span class="font-bold text-slate-800">${escapeHtml(eq.model || eq.name)}</span>
-                            </div>
-                          </div>
-                          <span class="text-[11px] font-bold shrink-0 ${isAvail ? 'text-emerald-600' : 'text-rose-600'}">
-                            ${isAvail ? `空き (${info.availableQty})` : escapeHtml(info.reason)}
-                          </span>
-                        </label>
-                      `
-                    )
-                    .join('')}
-                </div>`
-              : '';
-
-            return `<div>${headerRow}${childRows}</div>`;
-          })
-          .join('');
-      }
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${
+                isAvail ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'
+              }">
+                ${isAvail ? `空き (${info.availableQty})` : escapeHtml(info.reason)}
+              </span>
+            </label>
+          `;
+        })
+        .join('');
 
       document.getElementById('nrSelectedCount').textContent = `選択中: ${newRentalSelectedKeys.size} 点`;
     }
 
     function submitNewRental() {
-      closeJpDateTimePicker();
       const borrower = normalizeText(document.getElementById('nrBorrower').value);
       const note = normalizeText(document.getElementById('nrNote').value);
-      const startDate = getJpPickerValue('nrStartPicker');
-      const dueDate = getJpPickerValue('nrDuePicker');
+      const startDate = document.getElementById('nrStartDate').value;
+      const dueDate = document.getElementById('nrDueDate').value;
 
       if (!borrower) {
-        showToast('貸出人（学籍番号・氏名）を入力してください', 'error');
+        showToast('貸出人を入力してください', 'error');
         return;
       }
-      const sDt = parseDateTime(startDate);
-      const dDt = parseDateTime(dueDate);
-      if (!sDt || !dDt || dDt.getTime() <= sDt.getTime()) {
-        showToast('返却予定日時は貸出開始日時より後の時刻を指定してください', 'error');
+      if (!startDate || !dueDate || parseDateTime(dueDate) <= parseDateTime(startDate)) {
+        showToast('正しい貸出開始・返却予定日時を入力してください', 'error');
         return;
       }
       if (newRentalSelectedKeys.size === 0) {
@@ -5337,16 +5026,14 @@ function readHistorySheet_(sheet) {
         return;
       }
 
-      const startFmt = formatDateTimeDisplay(startDate);
-      const dueFmt = formatDateTimeDisplay(dueDate);
-      let createdCount = 0;
-
-      newRentalSelectedKeys.forEach((eqKey) => {
+      for (const eqKey of newRentalSelectedKeys) {
         const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
-        if (!eq) return;
-        const info = getUnitBookedInfoForPeriod(eq, startFmt, dueFmt);
-        if (info.availableQty <= 0) return;
-
+        if (!eq) continue;
+        const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
+        if (info.availableQty <= 0) {
+          showToast(`「${eq.id} ${eq.name}」は対象期間に空きがありません`, 'error');
+          return;
+        }
         const rec = normalizeRentalRecord({
           syncId: generateId('RNT'),
           status: 'active',
@@ -5355,8 +5042,8 @@ function readHistorySheet_(sheet) {
           equipmentModel: eq.model,
           quantity: 1,
           borrower,
-          startDate: startFmt,
-          dueDate: dueFmt,
+          startDate,
+          dueDate,
           returnedDate: '',
           note,
           preRegId: '',
@@ -5365,65 +5052,49 @@ function readHistorySheet_(sheet) {
         });
         state.rentals.push(rec);
         trackDiff('rental', 'upsert', rec);
-        createdCount++;
-      });
+      }
 
       scheduleDiffPush();
       closeNewRentalModal();
       renderStaffView();
-      showToast(`${createdCount}件の貸出・予約を登録しました`, 'success');
+      showToast(`${newRentalSelectedKeys.size}点の貸出 / 予約を登録しました`, 'success');
     }
 
     function openEditPeriodModal(syncId) {
       const r = state.rentals.find((x) => x.syncId === syncId);
       if (!r) return;
-      document.getElementById('editPeriodSyncId').value = r.syncId;
-      document.getElementById('editPeriodTargetInfo').innerHTML = `
-        <div>機材: <span class="font-mono text-indigo-700">${escapeHtml(r.equipmentId)}</span> ${escapeHtml(r.equipmentName)}</div>
-        <div class="text-slate-600 mt-0.5">貸出人: ${escapeHtml(r.borrower)}</div>
-      `;
-      document.getElementById('editPeriodStartPickerWrap').innerHTML = renderJpDateTimeField(
-        'editPeriodStartPicker',
-        formatDateTimeDisplay(r.startDate),
-        ''
-      );
-      document.getElementById('editPeriodDuePickerWrap').innerHTML = renderJpDateTimeField(
-        'editPeriodDuePicker',
-        formatDateTimeDisplay(r.dueDate),
-        ''
-      );
+      document.getElementById('editPeriodSyncId').value = syncId;
+      document.getElementById('editPeriodTargetInfo').textContent = `${r.equipmentId} ${r.equipmentName}（${r.borrower}）`;
+      document.getElementById('editPeriodStart').value = formatDateTimeIsoLocal(parseDateTime(r.startDate));
+      document.getElementById('editPeriodDue').value = formatDateTimeIsoLocal(parseDateTime(r.dueDate));
       document.getElementById('editPeriodModal').classList.remove('hidden');
     }
 
     function closeEditPeriodModal() {
-      closeJpDateTimePicker();
       document.getElementById('editPeriodModal').classList.add('hidden');
     }
 
     function saveEditedRentalPeriod() {
-      closeJpDateTimePicker();
       const syncId = document.getElementById('editPeriodSyncId').value;
+      const startDate = document.getElementById('editPeriodStart').value;
+      const dueDate = document.getElementById('editPeriodDue').value;
       const r = state.rentals.find((x) => x.syncId === syncId);
       if (!r) return;
 
-      const startVal = getJpPickerValue('editPeriodStartPicker');
-      const dueVal = getJpPickerValue('editPeriodDuePicker');
-      const sDt = parseDateTime(startVal);
-      const dDt = parseDateTime(dueVal);
-      if (!sDt || !dDt || dDt.getTime() <= sDt.getTime()) {
-        showToast('返却予定日時は貸出開始日時より後の時刻を指定してください', 'error');
+      if (!startDate || !dueDate || parseDateTime(dueDate) <= parseDateTime(startDate)) {
+        showToast('返却予定日時は貸出開始日時より後にしてください', 'error');
         return;
       }
 
-      r.startDate = formatDateTimeDisplay(startVal);
-      r.dueDate = formatDateTimeDisplay(dueVal);
+      r.startDate = startDate;
+      r.dueDate = dueDate;
       trackDiff('rental', 'upsert', r);
 
       if (r.preRegId) {
         const pr = state.preRegistrations.find((p) => p.id === r.preRegId);
         if (pr) {
-          pr.startDate = r.startDate;
-          pr.dueDate = r.dueDate;
+          pr.startDate = startDate;
+          pr.dueDate = dueDate;
           trackDiff('preReg', 'upsert', pr);
         }
       }
@@ -5435,34 +5106,55 @@ function readHistorySheet_(sheet) {
     }
 
     // =========================================================================
-    // 18. 起動・初期化処理（URL ?role=staff 判定・起動時シート同期）
+    // 18. 初期化・定期自動同期・画面復帰時同期
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
+    function initApp() {
       loadLocalData();
       reconcileEquipmentIdsAndStatus(false);
-      updateSyncStatusBadge();
 
-      const params = new URLSearchParams(window.location.search);
-      const roleParam = params.get('role');
-      const switchWrapper = document.getElementById('roleSwitchWrapper');
+      // URLパラメータ ?role=staff の有無を判定して初期画面と切替スイッチの表示を制御
+      const urlParams = new URLSearchParams(window.location.search);
+      state.isStaffUrl = urlParams.get('role') === 'staff';
 
-      if (roleParam === 'staff') {
-        state.isStaffUrl = true;
-        if (switchWrapper) switchWrapper.classList.remove('hidden');
-        switchRole('staff');
-      } else {
-        state.isStaffUrl = false;
-        if (switchWrapper) switchWrapper.classList.add('hidden');
-        switchRole('student');
-      }
-
-      if (state.gasUrl) {
-        await pullFromGasNow(true);
-        if (getPendingDiffCount() > 0) {
-          await flushPendingDiffsToGas(true);
+      const roleSwitchWrapper = document.getElementById('roleSwitchWrapper');
+      if (roleSwitchWrapper) {
+        if (state.isStaffUrl) {
+          roleSwitchWrapper.classList.remove('hidden');
+        } else {
+          roleSwitchWrapper.classList.add('hidden');
         }
       }
-    });
+
+      switchRole(state.isStaffUrl ? 'staff' : 'student');
+      updateSyncStatusBadge();
+
+      if (state.gasUrl) {
+        pullFromGasNow(true);
+      }
+
+      // 30秒ごとのバックグラウンド自動同期
+      setInterval(() => {
+        if (!state.gasUrl || document.hidden) return;
+        if (getPendingDiffCount() > 0) {
+          flushPendingDiffsToGas(true);
+        } else {
+          pullFromGasNow(true);
+        }
+      }, 30000);
+
+      // タブ復帰時に最新シートを反映
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.gasUrl) {
+          if (getPendingDiffCount() > 0) {
+            flushPendingDiffsToGas(true);
+          } else {
+            pullFromGasNow(true);
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
