@@ -141,7 +141,7 @@
             <h2 class="text-lg sm:text-xl font-black tracking-tight">機材貸出願い</h2>
           </div>
           <div class="text-xs font-bold bg-white/15 px-3 py-2 rounded-xl">
-            学籍番号（10桁）で申請・割り当て機材ID・返却確認が行えます
+            学籍番号（10桁）で申請・貸出機材・返却確認が行えます
           </div>
         </div>
       </div>
@@ -154,7 +154,7 @@
         </button>
         <button type="button" id="stuTab_status" onclick="switchStudentTab('status')"
           class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2">
-          <span>2. 申請状況・割り当て番号</span>
+          <span>2. 申請状況・割り当て確認</span>
           <span id="stuBadge_status" class="hidden px-2 py-0.5 rounded-full text-[11px] font-black bg-indigo-100 text-indigo-700">0</span>
         </button>
         <button type="button" id="stuTab_returnCheck" onclick="switchStudentTab('returnCheck')"
@@ -207,7 +207,7 @@
           </button>
           <button type="button" id="staffTab_master" onclick="switchTab('master')"
             class="px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5">
-            <span>機材マスタ</span>
+            <span>機材マスタ（数量管理）</span>
           </button>
         </div>
       </div>
@@ -263,8 +263,8 @@
 
         <div class="border-t border-slate-200 pt-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-extrabold text-slate-800">貸出機材の選択（期間内の空き状況を自動判定）</span>
-            <input type="text" id="nrEqSearch" oninput="handleSearchInputWithIme('nrEqSearch', () => refreshNewRentalEquipmentList())" placeholder="機材名・型番・IDで絞り込み..."
+            <span class="font-extrabold text-slate-800">貸出機材の選択（期間内の残り数量を自動判定）</span>
+            <input type="text" id="nrEqSearch" oninput="handleSearchInputWithIme('nrEqSearch', () => refreshNewRentalEquipmentList())" placeholder="機材名・型番・管理番号で絞り込み..."
               class="w-full sm:w-56 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div id="nrEquipmentList" class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-60 overflow-y-auto custom-scroll"></div>
@@ -316,19 +316,25 @@
       <div class="p-4 sm:p-5 flex-1 overflow-y-auto custom-scroll overscroll-contain space-y-3 text-xs">
         <input type="hidden" id="eqEditOriginalKey" />
         <div>
-          <label class="block font-bold text-slate-700 mb-1">管理番号（機材ID） <span class="text-slate-400 font-normal">※空欄で「数量管理」</span></label>
-          <input type="text" id="eqInputId" placeholder="例: CAM-01 または 101"
+          <label class="block font-bold text-slate-700 mb-1">
+            管理番号（機材ナンバー）
+            <span class="text-indigo-600 font-bold">※空欄で「数量管理（番号なし）」になります</span>
+          </label>
+          <input type="text" id="eqInputId" placeholder="個別管理時のみ入力（例: CAM-01）※空欄なら数量管理"
             class="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 font-mono" />
+          <p class="text-[11px] text-slate-500 mt-1">
+            ※ 空欄のまま登録すると、仮登録の承認時に機材ナンバーを振らず数量のみで貸出管理できます。
+          </p>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">機材名 <span class="text-rose-600">*</span></label>
-          <input type="text" id="eqInputName" placeholder="例: ミラーレス一眼カメラ"
+          <input type="text" id="eqInputName" placeholder="例: ミラーレス一眼カメラ / XLRケーブル"
             class="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold text-slate-700 mb-1">型番・メーカー</label>
-            <input type="text" id="eqInputModel" placeholder="例: SONY α7IV"
+            <input type="text" id="eqInputModel" placeholder="例: SONY α7IV / 5m"
               class="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300" />
           </div>
           <div>
@@ -341,15 +347,16 @@
               <option value="照明"></option>
               <option value="音声・マイク"></option>
               <option value="三脚・特機"></option>
+              <option value="ケーブル・小物"></option>
               <option value="PC・モニター"></option>
             </datalist>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">保有数量</label>
+            <label class="block font-bold text-slate-700 mb-1">保有数量 <span class="text-rose-600">*</span></label>
             <input type="number" id="eqInputQty" min="1" value="1"
-              class="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300" />
+              class="w-full h-11 sm:h-10 px-3 rounded-xl border border-slate-300 font-bold" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">ステータス</label>
@@ -456,7 +463,7 @@
 
       // 学生側入力状態
       studentLookupId: '',
-      studentReturnChecks: {}, // 返却前チェック状態の永続化用
+      studentReturnChecks: {},
       stuForm: {
         editingPreRegId: '',
         studentId: '',
@@ -493,7 +500,7 @@
       calendarMonth: nowInit.getMonth(),
       calendarCategory: 'ALL',
       calendarSearch: '',
-      calendarOnlyWithEvents: true, // 機材情報（貸出・予約・仮登録・返却等）がある機材のみ表示
+      calendarOnlyWithEvents: true,
 
       // GAS・差分同期状態
       gasUrl: DEFAULT_GAS_URL,
@@ -517,7 +524,7 @@
     let pendingSearchRenderFn = null;
     let lastCheckedStuDateKey = '';
 
-    // IME変換状態監視（スマホ・PC共通で漢字変換中のDOM再描画による入力途切れを防止）
+    // IME変換状態監視（漢字変換中のDOM再描画による入力途切れ防止）
     window.addEventListener('compositionstart', () => {
       isImeComposing = true;
     });
@@ -540,7 +547,7 @@
     }
 
     // =========================================================================
-    // 2. ユーティリティ関数（文字列・日時・ID・モーダル・トースト・タッチ操作補助）
+    // 2. ユーティリティ関数
     // =========================================================================
     function normalizeText(val) {
       if (val === null || val === undefined) return '';
@@ -554,6 +561,11 @@
         .replace(/[ー－―‐]/g, '-')
         .replace(/\s+/g, '')
         .trim();
+    }
+
+    function isBulkManagedId(id) {
+      const norm = normalizeText(id);
+      return !norm || norm === BULK_ID_LABEL || norm === 'なし' || norm === '未設定' || norm === '-';
     }
 
     function escapeHtml(str) {
@@ -586,7 +598,6 @@
       return `${prefix}-${Date.now().toString(36).toUpperCase()}-${rand}`;
     }
 
-    // 行・カード内のインタラクティブ要素（ボタン・入力欄・チェックボックス等）タップ時は開閉を発火させない
     function handleInteractiveContainerClick(event, toggleCallback) {
       if (event && event.target) {
         const interactive = event.target.closest('button, input, select, textarea, a, label[for], [data-no-toggle="true"]');
@@ -685,7 +696,6 @@
       }, 3200);
     }
 
-    // モーダル表示中の背景スクロール貫通防止
     function updateBodyScrollLock() {
       const modalIds = ['customModal', 'newRentalModal', 'editPeriodModal', 'equipmentModal', 'gasSettingsModal'];
       const anyOpen = modalIds.some((id) => {
@@ -723,7 +733,6 @@
       updateBodyScrollLock();
     }
 
-    // モダン Clipboard API 優先＋フォールバック対応
     async function copyTextSafe(text, label = 'テキスト') {
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -731,9 +740,7 @@
           showToast(`${label}をクリップボードにコピーしました`, 'success');
           return;
         }
-      } catch (e) {
-        // フォールバックへ進む
-      }
+      } catch (e) {}
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
@@ -780,12 +787,12 @@
     function getEquipmentKey(eq) {
       const name = normalizeText(eq.name);
       const model = normalizeText(eq.model);
-      const id = normalizeText(eq.id) || BULK_ID_LABEL;
+      const id = isBulkManagedId(eq.id) ? BULK_ID_LABEL : normalizeText(eq.id);
       return `${name}||${model}||${id}`;
     }
 
     function normalizeEquipmentRecord(raw, fallbackOrder = 0) {
-      const id = normalizeText(raw.id) || BULK_ID_LABEL;
+      const id = isBulkManagedId(raw.id) ? BULK_ID_LABEL : normalizeText(raw.id);
       return {
         id,
         name: normalizeText(raw.name) || '名称未設定機材',
@@ -799,10 +806,11 @@
     }
 
     function normalizeRentalRecord(raw) {
+      const eqId = isBulkManagedId(raw.equipmentId) ? BULK_ID_LABEL : normalizeText(raw.equipmentId);
       return {
         syncId: normalizeText(raw.syncId) || generateId('RNT'),
         status: raw.status === 'returned' ? 'returned' : 'active',
-        equipmentId: normalizeText(raw.equipmentId) || BULK_ID_LABEL,
+        equipmentId: eqId,
         equipmentName: normalizeText(raw.equipmentName),
         equipmentModel: normalizeText(raw.equipmentModel),
         quantity: Math.max(1, Number(raw.quantity || 1)),
@@ -856,11 +864,12 @@
           modelTokens[0] || base.equipmentModel,
           base.quantity
         );
-        const singleId = idTokens[0] || base.equipmentId || BULK_ID_LABEL;
-        const masterMatch =
-          singleId !== BULK_ID_LABEL
-            ? state.equipments.find((e) => normalizeText(e.id) === singleId)
-            : null;
+        const singleId = isBulkManagedId(idTokens[0] || base.equipmentId)
+          ? BULK_ID_LABEL
+          : normalizeText(idTokens[0] || base.equipmentId);
+        const masterMatch = !isBulkManagedId(singleId)
+          ? state.equipments.find((e) => normalizeText(e.id) === singleId)
+          : null;
         return [
           normalizeRentalRecord({
             ...base,
@@ -880,25 +889,25 @@
       const expanded = [];
       for (let i = 0; i < count; i++) {
         const rawId = idTokens[i] || (idTokens.length === 1 ? idTokens[0] : BULK_ID_LABEL);
+        const normId = isBulkManagedId(rawId) ? BULK_ID_LABEL : normalizeText(rawId);
         const rawNameToken = nameTokens[i] || (nameTokens.length === 1 ? nameTokens[0] : '');
         const rawModelToken = modelTokens[i] || (count === 1 && modelTokens.length === 1 ? modelTokens[0] : '');
         const parsed = parseEquipmentDisplayToken(rawNameToken, rawModelToken, defaultQtyPerItem);
-        const masterMatch =
-          rawId && rawId !== BULK_ID_LABEL
-            ? state.equipments.find(
-                (e) =>
-                  normalizeText(e.id) === rawId &&
-                  (!parsed.name || normalizeText(e.name) === parsed.name || normalizeText(e.model) === parsed.name) &&
-                  (!parsed.model || normalizeText(e.model) === parsed.model)
-              )
-            : null;
+        const masterMatch = !isBulkManagedId(normId)
+          ? state.equipments.find(
+              (e) =>
+                normalizeText(e.id) === normId &&
+                (!parsed.name || normalizeText(e.name) === parsed.name || normalizeText(e.model) === parsed.name) &&
+                (!parsed.model || normalizeText(e.model) === parsed.model)
+            )
+          : null;
 
         expanded.push(
           normalizeRentalRecord({
             ...base,
             syncId: `${base.syncId}-U${i + 1}`,
-            equipmentId: rawId || BULK_ID_LABEL,
-            equipmentName: parsed.name || (masterMatch ? masterMatch.name : rawId || '名称未設定機材'),
+            equipmentId: normId,
+            equipmentName: parsed.name || (masterMatch ? masterMatch.name : normId || '名称未設定機材'),
             equipmentModel: parsed.model || (masterMatch ? masterMatch.model : ''),
             quantity: parsed.quantity,
           })
@@ -946,12 +955,14 @@
     }
 
     // =========================================================================
-    // 4. 在庫・期間重複判定ロジック & シート受信データ復元
+    // 4. 数量ベースの在庫・期間重複判定ロジック & シート受信データ復元
     // =========================================================================
     function getUnitBookedInfoForPeriod(eq, startDate, dueDate, excludePreRegId = '') {
+      const totalQty = Math.max(1, Number(eq.totalQuantity || 1));
       if (eq.status !== '利用可能') {
         return {
-          bookedQty: Number(eq.totalQuantity || 1),
+          totalQty,
+          bookedQty: totalQty,
           availableQty: 0,
           reason: eq.status,
         };
@@ -964,20 +975,37 @@
       state.rentals.forEach((r) => {
         if (r.status === 'returned') return;
         if (excludePreRegId && r.preRegId === excludePreRegId) return;
-        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${normalizeText(r.equipmentId) || BULK_ID_LABEL}`;
+        const rId = isBulkManagedId(r.equipmentId) ? BULK_ID_LABEL : normalizeText(r.equipmentId);
+        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${rId}`;
         if (rKey !== eqKey) return;
         if (isPeriodOverlapping(startDate, dueDate, r.startDate, r.dueDate)) {
-          bookedQty += Number(r.quantity || 1);
-          if (r.borrower) borrowers.push(r.borrower);
+          bookedQty += Math.max(1, Number(r.quantity || 1));
+          if (r.borrower) borrowers.push(`${r.borrower}(×${Math.max(1, Number(r.quantity || 1))})`);
         }
       });
 
-      const availableQty = Math.max(0, Number(eq.totalQuantity || 1) - bookedQty);
+      const availableQty = Math.max(0, totalQty - bookedQty);
       return {
+        totalQty,
         bookedQty,
         availableQty,
         reason: availableQty === 0 ? `貸出/予約済(${borrowers.join(', ')})` : '',
       };
+    }
+
+    // 現在時点での貸出・予約中数量（機材マスタでの数量管理表示用）
+    function getCurrentActiveQuantityForEquipment(eq) {
+      const eqKey = getEquipmentKey(eq);
+      let activeQty = 0;
+      state.rentals.forEach((r) => {
+        if (r.status === 'returned') return;
+        const rId = isBulkManagedId(r.equipmentId) ? BULK_ID_LABEL : normalizeText(r.equipmentId);
+        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${rId}`;
+        if (rKey === eqKey) {
+          activeQty += Math.max(1, Number(r.quantity || 1));
+        }
+      });
+      return activeQty;
     }
 
     function getAvailableCountForEquipmentModel(equipmentName, equipmentModel, startDate, dueDate, excludePreRegId = '') {
@@ -987,6 +1015,15 @@
         if (normalizeText(eq.name) !== targetName || normalizeText(eq.model) !== targetModel) return sum;
         const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate, excludePreRegId);
         return sum + info.availableQty;
+      }, 0);
+    }
+
+    function getTotalOwnedCountForEquipmentModel(equipmentName, equipmentModel) {
+      const targetName = normalizeText(equipmentName);
+      const targetModel = normalizeText(equipmentModel);
+      return state.equipments.reduce((sum, eq) => {
+        if (normalizeText(eq.name) !== targetName || normalizeText(eq.model) !== targetModel) return sum;
+        return sum + Math.max(1, Number(eq.totalQuantity || 1));
       }, 0);
     }
 
@@ -2123,7 +2160,7 @@
     }
 
     // =========================================================================
-    // 8. 学生ポータル（仮登録 / 申請状況・割当番号 / 返却前確認）
+    // 8. 学生ポータル（仮登録 / 申請状況・割当確認 / 返却前確認）
     // =========================================================================
     function isStudentPreRegCheckedOut(req) {
       if (!req || req.status !== 'approved') return false;
@@ -2259,6 +2296,10 @@
 
           if (modelGroups.length === 1) {
             const singleModel = modelGroups[0];
+            const totalOwned = singleModel.units.reduce(
+              (sum, u) => sum + Math.max(1, Number(u.eq.totalQuantity || 1)),
+              0
+            );
             const availCount = getAvailableCountForEquipmentModel(
               nameGroup.name,
               singleModel.model,
@@ -2289,8 +2330,8 @@
                       : ''
                   }
                   <div class="text-[11px] text-slate-500 mt-1">
-                    保有台数: ${singleModel.units.length} 台 ／ 期間内空き目安:
-                    <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount} 台</span>
+                    保有数量: ${totalOwned} ／ 期間内空き数量:
+                    <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount}</span>
                     ${noteText ? `<span class="ml-2 text-slate-400">※${escapeHtml(noteText)}</span>` : ''}
                   </div>
                 </div>
@@ -2324,9 +2365,12 @@
             `;
           }
 
-          // 複数型番がある機材名はシングルタップ/クリックで開閉可能に
+          // 複数型番がある機材名はシングルタップ/クリックで開閉
           const isExpanded = Boolean((f.expandedNames && f.expandedNames[nameGroup.name]) || q);
-          const totalUnitsForName = modelGroups.reduce((s, m) => s + m.units.length, 0);
+          const totalUnitsForName = modelGroups.reduce(
+            (s, m) => s + m.units.reduce((us, u) => us + Math.max(1, Number(u.eq.totalQuantity || 1)), 0),
+            0
+          );
           const selectedSumForName = f.items
             .filter((it) => it.equipmentName === nameGroup.name)
             .reduce((s, it) => s + Number(it.quantity || 0), 0);
@@ -2334,6 +2378,10 @@
           const subModelsHtml = isExpanded
             ? modelGroups
                 .map((mGroup) => {
+                  const totalOwnedModel = mGroup.units.reduce(
+                    (sum, u) => sum + Math.max(1, Number(u.eq.totalQuantity || 1)),
+                    0
+                  );
                   const availCount = getAvailableCountForEquipmentModel(
                     nameGroup.name,
                     mGroup.model,
@@ -2358,8 +2406,8 @@
                           ${mGroup.model ? escapeHtml(mGroup.model) : '<span class="text-slate-500">型番指定なし</span>'}
                         </div>
                         <div class="text-[11px] text-slate-500 mt-0.5">
-                          保有台数: ${mGroup.units.length} 台 ／ 期間内空き目安:
-                          <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount} 台</span>
+                          保有数量: ${totalOwnedModel} ／ 期間内空き数量:
+                          <span class="font-extrabold ${availCount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${availCount}</span>
                           ${noteText ? `<span class="ml-2 text-slate-400">※${escapeHtml(noteText)}</span>` : ''}
                         </div>
                       </div>
@@ -2404,7 +2452,7 @@
                   <span class="text-xs font-black text-indigo-600">${isExpanded ? '▼' : '▶'}</span>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200/80 text-slate-700">${escapeHtml(catLabel)}</span>
                   <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(nameGroup.name)}</span>
-                  <span class="text-[11px] font-bold text-slate-500">（全 ${modelGroups.length} 型番 / 計 ${totalUnitsForName} 台）</span>
+                  <span class="text-[11px] font-bold text-slate-500">（全 ${modelGroups.length} 種 / 保有数量 ${totalUnitsForName}）</span>
                   ${
                     selectedSumForName > 0
                       ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white">選択中 ${selectedSumForName}点</span>`
@@ -2412,7 +2460,7 @@
                   }
                 </div>
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-600 shrink-0">
-                  ${isExpanded ? '閉じる' : 'タップで型番を表示'}
+                  ${isExpanded ? '閉じる' : 'タップで詳細を表示'}
                 </span>
               </div>
               ${subModelsHtml}
@@ -2443,7 +2491,7 @@
                 <div class="min-w-0 flex-1">
                   <span class="text-xs font-extrabold text-slate-900">${escapeHtml(it.equipmentName)}</span>
                   ${it.equipmentModel ? `<span class="text-xs text-slate-600 ml-1">(${escapeHtml(it.equipmentModel)})</span>` : ''}
-                  <span class="text-[11px] font-bold text-slate-500 ml-2">（期間内空き: ${availCount} 台）</span>
+                  <span class="text-[11px] font-bold text-slate-500 ml-2">（期間内空き数量: ${availCount}）</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                   <div class="inline-flex items-center rounded-xl border border-indigo-300 bg-white overflow-hidden">
@@ -2525,7 +2573,7 @@
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
                 ${f.editingPreRegId ? '差し戻し申請の修正・再提出' : '機材貸出の仮登録フォーム'}
               </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">必要事項と借りたい機材を選択して仮登録を行ってください（職員承認後に個別機材IDが割り当てられます）。</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">必要事項と借りたい機材の数量を選択して仮登録を行ってください（職員承認後に貸出確定となります）。</p>
             </div>
             ${
               f.editingPreRegId
@@ -2604,7 +2652,7 @@
           <!-- 機材一覧から選択 -->
           <div class="border-t border-slate-200 pt-3.5 space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-extrabold text-slate-800">機材一覧から選択（複数型番がある機材名はタップで展開）</span>
+              <span class="font-extrabold text-slate-800">機材一覧から選択（複数種ある機材名はタップで展開）</span>
               <input type="text" id="stuEqSearchInput" value="${escapeHtml(f.eqSearch)}"
                 oninput="state.stuForm.eqSearch=this.value;handleSearchInputWithIme('stuEqSearchInput', () => refreshStudentCatalogAndSelectedPartial())"
                 placeholder="機材名・型番で検索..."
@@ -2616,7 +2664,7 @@
             </div>
           </div>
 
-          <!-- 機材の欄の下に選択中の機材を一覧で見れる欄 -->
+          <!-- 選択中の機材一覧 -->
           <div class="border-t border-slate-200 pt-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between">
               <span class="font-extrabold text-slate-900">選択中の機材一覧</span>
@@ -2659,7 +2707,7 @@
         })
         .filter((it) => it.quantity > 0);
       if (adjusted && lastCheckedStuDateKey !== dateKey) {
-        showToast('日時変更に伴い、空き台数を超えていた機材の数量を調整しました', 'warning');
+        showToast('日時変更に伴い、空き数量を超えていた機材の数量を調整しました', 'warning');
       }
       lastCheckedStuDateKey = dateKey;
       refreshStudentCatalogAndSelectedPartial();
@@ -2684,7 +2732,7 @@
         if (nextQty <= 0) {
           f.items.splice(idx, 1);
         } else if (delta > 0 && nextQty > availCount) {
-          showToast(`この期間の空き台数（上限 ${availCount} 台）を超えています`, 'warning');
+          showToast(`この期間の空き数量（上限 ${availCount}）を超えています`, 'warning');
           return;
         } else {
           f.items[idx].quantity = nextQty;
@@ -2765,7 +2813,7 @@
           f.editingPreRegId
         );
         if (it.quantity > avail) {
-          showToast(`「${it.equipmentName}」の空き台数が不足しています（空き: ${avail}台）`, 'error');
+          showToast(`「${it.equipmentName}」の空き数量が不足しています（空き: ${avail}）`, 'error');
           return;
         }
       }
@@ -2916,7 +2964,7 @@
           : '';
 
       const listHtml = !sid
-        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">学籍番号を入力すると申請状況と割り当て機材IDが表示されます</div>`
+        ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">学籍番号を入力すると申請状況と確定した貸出機材が表示されます</div>`
         : myReqs.length === 0
         ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">該当する学籍番号（${escapeHtml(state.studentLookupId)}）の申請中・貸出予定はありません（貸出中・返却完了履歴は「3. 使用後・返却前確認」を確認してください）</div>`
         : myReqs
@@ -2929,22 +2977,36 @@
               };
               const st = stMap[req.status] || stMap.pending;
 
+              const hasNumberedUnit = (req.assignedUnits || []).some((u) => !isBulkManagedId(u.equipmentId));
               const assignedHtml =
                 (req.assignedUnits || []).length > 0
                   ? `<div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-                      <div class="text-[11px] font-extrabold text-emerald-900">貸出予定機材・割り当てID（窓口受取時に割り当てIDを伝えてください）</div>
+                      <div class="text-[11px] font-extrabold text-emerald-900">
+                        ${
+                          hasNumberedUnit
+                            ? '貸出予定機材・割り当てID（窓口受取時に割り当てIDを伝えてください）'
+                            : '承認済の貸出予定機材（窓口で学籍番号・氏名を伝えて受け取ってください）'
+                        }
+                      </div>
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         ${req.assignedUnits
                           .map((u) => {
+                            const isBulk = isBulkManagedId(u.equipmentId);
                             const modelOrName = u.equipmentModel || u.equipmentName;
                             const subName = u.equipmentModel && u.equipmentName && u.equipmentModel !== u.equipmentName ? u.equipmentName : '';
                             return `
                               <div class="px-3 py-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2.5 shadow-sm">
                                 <div class="min-w-0 flex-1">
                                   <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-xs sm:text-sm font-extrabold">
-                                      ID: ${escapeHtml(u.equipmentId)}
-                                    </span>
+                                    ${
+                                      isBulk
+                                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold">
+                                            数量管理
+                                          </span>`
+                                        : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-xs sm:text-sm font-extrabold">
+                                            ID: ${escapeHtml(u.equipmentId)}
+                                          </span>`
+                                    }
                                     <span class="text-xs font-extrabold text-slate-900 truncate">
                                       ${escapeHtml(modelOrName)}
                                     </span>
@@ -2959,9 +3021,9 @@
                       </div>
                     </div>`
                   : `<div class="mt-2.5 text-xs text-slate-600">
-                      <span class="font-bold">貸出予定機材（型番）:</span>
+                      <span class="font-bold">貸出予定機材:</span>
                       ${(req.items || [])
-                        .map((it) => `${escapeHtml(it.equipmentModel || it.equipmentName)} ×${it.quantity}`)
+                        .map((it) => `${escapeHtml(it.equipmentName)}${it.equipmentModel ? `(${escapeHtml(it.equipmentModel)})` : ''} ×${it.quantity}`)
                         .join('、')}
                     </div>`;
 
@@ -3086,23 +3148,26 @@
                     ${
                       isCompleted
                         ? '返却が完了した機材履歴です：'
-                        : '以下の割り当て機材ID・付属品がすべて揃っているか確認のうえ、窓口へ返却してください：'
+                        : '以下の機材・数量・付属品がすべて揃っているか確認のうえ、窓口へ返却してください：'
                     }
                   </div>
                   <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl">
                     ${(req.assignedUnits || [])
                       .map((u, uIdx) => {
+                        const isBulk = isBulkManagedId(u.equipmentId);
                         const eq = state.equipments.find((e) => e.id === u.equipmentId && e.name === u.equipmentName);
                         const checkKey = `${req.id}::${u.syncId || uIdx}`;
                         const isChecked = Boolean(state.studentReturnChecks[checkKey]);
+                        const idBadgeHtml = isBulk
+                          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">数量管理</span>`
+                          : `<span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs sm:text-sm font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">ID: ${escapeHtml(u.equipmentId)}</span>`;
+
                         if (isCompleted) {
                           return `
                             <div class="p-3 flex items-center justify-between gap-2.5 text-xs bg-white/80">
                               <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                  <span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
-                                    ID: ${escapeHtml(u.equipmentId)}
-                                  </span>
+                                  ${idBadgeHtml}
                                   <span class="font-extrabold text-slate-800">
                                     ${escapeHtml(u.equipmentName)} ${u.equipmentModel ? `(${escapeHtml(u.equipmentModel)})` : ''} ×${u.quantity}
                                   </span>
@@ -3120,9 +3185,7 @@
                               class="mt-0.5 w-5 h-5 rounded text-emerald-600 shrink-0" />
                             <div class="min-w-0 flex-1">
                               <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs sm:text-sm font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                  ID: ${escapeHtml(u.equipmentId)}
-                                </span>
+                                ${idBadgeHtml}
                                 <span class="font-extrabold text-slate-900">
                                   ${escapeHtml(u.equipmentName)} ${u.equipmentModel ? `(${escapeHtml(u.equipmentModel)})` : ''} ×${u.quantity}
                                 </span>
@@ -3254,7 +3317,7 @@
       state.studentTab = 'request';
       renderStudentView();
       if (adjustedOrSkipped) {
-        showToast('履歴の内容をもとに新規仮登録フォームへ移動しました（一部機材は現在の空き状況に合わせて調整されました）', 'info');
+        showToast('履歴の内容をもとに新規仮登録フォームへ移動しました（一部機材は現在の空き数量に合わせて調整されました）', 'info');
       } else {
         showToast('返却完了履歴の内容を引き継ぎ、新規仮登録フォームへ移動しました', 'success');
       }
@@ -3334,7 +3397,9 @@
       const checkinCount = getCheckinTargetPreRegs().length;
 
       const nonReturned = state.rentals.filter((r) => r.status !== 'returned');
-      const activeNowCount = nonReturned.filter((r) => getRentalTemporalState(r, now) === 'active').length;
+      const activeNowQty = nonReturned
+        .filter((r) => getRentalTemporalState(r, now) === 'active')
+        .reduce((sum, r) => sum + Math.max(1, Number(r.quantity || 1)), 0);
       const overdueCount = nonReturned.filter((r) => getRentalTemporalState(r, now) === 'overdue').length;
 
       const activeCaseCount = groupActiveRentals(nonReturned).length;
@@ -3355,11 +3420,11 @@
       const kpiBar = document.getElementById('staffKpiBar');
       if (kpiBar) {
         const kpis = [
-          { label: '承認待ち申請', val: pendingCount, color: 'text-amber-700 bg-amber-50 border-amber-200', tab: 'approvals' },
-          { label: '出庫待ち', val: checkoutCount, color: 'text-blue-700 bg-blue-50 border-blue-200', tab: 'checkout' },
-          { label: '返却待ち', val: checkinCount, color: 'text-emerald-700 bg-emerald-50 border-emerald-200', tab: 'checkin' },
-          { label: '現在貸出中', val: activeNowCount, color: 'text-indigo-700 bg-indigo-50 border-indigo-200', tab: 'active' },
-          { label: '延滞中', val: overdueCount, color: 'text-rose-700 bg-rose-50 border-rose-200', tab: 'active' },
+          { label: '承認待ち申請', val: pendingCount, unit: '件', color: 'text-amber-700 bg-amber-50 border-amber-200', tab: 'approvals' },
+          { label: '出庫待ち', val: checkoutCount, unit: '件', color: 'text-blue-700 bg-blue-50 border-blue-200', tab: 'checkout' },
+          { label: '返却待ち', val: checkinCount, unit: '件', color: 'text-emerald-700 bg-emerald-50 border-emerald-200', tab: 'checkin' },
+          { label: '現在貸出数量', val: activeNowQty, unit: '点', color: 'text-indigo-700 bg-indigo-50 border-indigo-200', tab: 'active' },
+          { label: '延滞中', val: overdueCount, unit: '件', color: 'text-rose-700 bg-rose-50 border-rose-200', tab: 'active' },
         ];
         kpiBar.innerHTML = kpis
           .map(
@@ -3367,7 +3432,7 @@
               <button type="button" onclick="switchTab('${k.tab}')"
                 class="p-3 rounded-2xl border ${k.color} text-left transition hover:opacity-90 shadow-sm">
                 <div class="text-[11px] font-bold opacity-80">${k.label}</div>
-                <div class="text-xl sm:text-2xl font-black mt-0.5">${k.val}<span class="text-xs font-bold ml-1">件</span></div>
+                <div class="text-xl sm:text-2xl font-black mt-0.5">${k.val}<span class="text-xs font-bold ml-1">${k.unit}</span></div>
               </button>
             `
           )
@@ -3417,6 +3482,7 @@
 
     // =========================================================================
     // 10. 職員タブ1: 仮登録・承認
+    //     ※ 機材ナンバー（管理番号）が無い機材はナンバー割り当て不要でそのまま承認可能
     // =========================================================================
     function renderApprovalsView() {
       const container = document.getElementById('staffTabContent');
@@ -3448,23 +3514,86 @@
                     );
                     const qtyNeeded = Math.max(1, Number(it.quantity || 1));
 
+                    // 個別機材ナンバー（管理番号）を持つ候補があるか判定
+                    const numberedCandidates = candidates.filter((eq) => !isBulkManagedId(eq.id));
+                    const isQuantityManagedOnly = numberedCandidates.length === 0;
+
+                    if (isQuantityManagedOnly) {
+                      // 機材ナンバーが無いもの：番号割り当て不要で数量チェックのみ表示
+                      const availQty = getAvailableCountForEquipmentModel(
+                        it.equipmentName,
+                        it.equipmentModel,
+                        req.startDate,
+                        req.dueDate,
+                        req.id
+                      );
+                      const totalOwned = getTotalOwnedCountForEquipmentModel(
+                        it.equipmentName,
+                        it.equipmentModel
+                      );
+                      const hasMasterEntry = candidates.length > 0;
+                      const isEnough = !hasMasterEntry || availQty >= qtyNeeded;
+
+                      return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 approval-bulk-item"
+                          data-req-id="${escapeHtml(req.id)}"
+                          data-item-idx="${itemIdx}"
+                          data-eq-name="${escapeHtml(it.equipmentName)}"
+                          data-eq-model="${escapeHtml(it.equipmentModel || '')}"
+                          data-qty="${qtyNeeded}">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs font-extrabold text-slate-900">
+                              ${escapeHtml(it.equipmentName)}
+                              ${it.equipmentModel ? `<span class="text-slate-500 font-bold ml-1">(${escapeHtml(it.equipmentModel)})</span>` : ''}
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">希望数量: ${qtyNeeded}</span>
+                          </div>
+                          <div class="mt-2 px-3 py-2 rounded-xl bg-white border ${
+                            isEnough ? 'border-emerald-200' : 'border-rose-300 bg-rose-50/40'
+                          } flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold">
+                                数量管理（機材ナンバー割り当て不要）
+                              </span>
+                              <span class="text-slate-600 font-bold">
+                                貸出数量: <strong class="text-indigo-700">${qtyNeeded}</strong>
+                              </span>
+                            </div>
+                            <div class="font-extrabold ${isEnough ? 'text-emerald-600' : 'text-rose-600'}">
+                              ${
+                                hasMasterEntry
+                                  ? `期間内空き数量: ${availQty} / 保有 ${totalOwned}`
+                                  : 'マスタ未登録（数量管理として承認可）'
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }
+
+                    // 個別機材ナンバーがある機材（数量管理レコードも混在している場合は選択肢に含める）
                     const slotSelects = Array.from({ length: qtyNeeded }, (_, slotIdx) => {
                       let autoSelectedKey = '';
                       const optionsHtml = candidates
                         .map((eq) => {
                           const eqKey = getEquipmentKey(eq);
+                          const isBulk = isBulkManagedId(eq.id);
                           const info = getUnitBookedInfoForPeriod(eq, req.startDate, req.dueDate, req.id);
-                          const alreadyPickedInThisReq = usedKeysInReq.has(eqKey) && eq.id !== BULK_ID_LABEL;
+                          const alreadyPickedInThisReq = usedKeysInReq.has(eqKey) && !isBulk;
                           const isAvailable = info.availableQty > 0 && !alreadyPickedInThisReq;
                           if (!autoSelectedKey && isAvailable) {
                             autoSelectedKey = eqKey;
-                            if (eq.id !== BULK_ID_LABEL) usedKeysInReq.add(eqKey);
+                            if (!isBulk) usedKeysInReq.add(eqKey);
                           }
                           return `<option value="${escapeHtml(eqKey)}" ${
                             autoSelectedKey === eqKey ? 'selected' : ''
                           } ${!isAvailable ? 'disabled' : ''}>
                             ${escapeHtml(eq.id)} (${escapeHtml(eq.name)}${eq.model ? ' / ' + escapeHtml(eq.model) : ''}) ${
-                            isAvailable ? '【空き】' : '【' + escapeHtml(info.reason || '割当不可') + '】'
+                            isAvailable
+                              ? isBulk
+                                ? `【空き数量: ${info.availableQty}】`
+                                : '【空き】'
+                              : '【' + escapeHtml(info.reason || '割当不可') + '】'
                           }
                           </option>`;
                         })
@@ -3497,6 +3626,15 @@
                   })
                   .join('');
 
+                const hasAnySelect = (req.items || []).some((it) => {
+                  const candidates = state.equipments.filter(
+                    (eq) =>
+                      normalizeText(eq.name) === normalizeText(it.equipmentName) &&
+                      normalizeText(eq.model) === normalizeText(it.equipmentModel)
+                  );
+                  return candidates.some((eq) => !isBulkManagedId(eq.id));
+                });
+
                 return `
                   <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
                     <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -3526,7 +3664,7 @@
                       </button>
                       <button type="button" onclick="approvePreRegistration('${escapeJsAttr(req.id)}')"
                         class="px-4 py-2.5 sm:py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-                        ✓ 機材IDを確定して承認する
+                        ${hasAnySelect ? '✓ 機材割り当て・数量を確定して承認' : '✓ 数量を確定して承認する'}
                       </button>
                     </div>
                   </div>
@@ -3537,7 +3675,7 @@
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="text-xs font-bold text-slate-600">
-            承認すると「貸出・返却管理」シートの出庫状態が「承認済・出庫待ち」に更新され、カレンダーにも反映されます。
+            機材ナンバーの無い機材（数量管理）は番号を振らず数量のみでそのまま承認できます。承認後は出庫時チェックリストとカレンダーへ自動反映されます。
           </div>
           <input type="text" id="approvalSearchInput" value="${escapeHtml(state.approvalSearch)}"
             oninput="state.approvalSearch=this.value;handleSearchInputWithIme('approvalSearchInput', () => renderWithFocusPreserved(renderApprovalsView))"
@@ -3552,16 +3690,20 @@
       const req = state.preRegistrations.find((x) => x.id === preRegId);
       if (!req) return;
 
-      const selects = Array.from(document.querySelectorAll(`.approval-unit-select[data-req-id="${safeCssEscape(preRegId)}"]`));
-      if (selects.length === 0) {
-        showToast('割り当て対象の選択欄が見つかりません', 'error');
+      const reqEsc = safeCssEscape(preRegId);
+      const selects = Array.from(document.querySelectorAll(`.approval-unit-select[data-req-id="${reqEsc}"]`));
+      const bulkItems = Array.from(document.querySelectorAll(`.approval-bulk-item[data-req-id="${reqEsc}"]`));
+
+      if (selects.length === 0 && bulkItems.length === 0) {
+        showToast('承認対象の機材情報が見つかりません', 'error');
         return;
       }
 
+      // 1. 個別機材ナンバー選択の検証
       const selectedKeys = [];
       for (const sel of selects) {
         if (!sel.value) {
-          showToast('すべての希望機材に管理番号を割り当ててください', 'error');
+          showToast('個別管理番号がある機材は、割り当てる管理番号を選択してください', 'error');
           return;
         }
         selectedKeys.push(sel.value);
@@ -3573,15 +3715,96 @@
         return;
       }
 
+      // 選択された数量管理キーごとの必要数量を集計して在庫チェック
+      const selectedBulkCounts = new Map();
+      selectedKeys.forEach((k) => {
+        if (k.endsWith(`||${BULK_ID_LABEL}`)) {
+          selectedBulkCounts.set(k, (selectedBulkCounts.get(k) || 0) + 1);
+        }
+      });
+      for (const [k, needed] of selectedBulkCounts.entries()) {
+        const eq = state.equipments.find((e) => getEquipmentKey(e) === k);
+        if (eq) {
+          const info = getUnitBookedInfoForPeriod(eq, req.startDate, req.dueDate, req.id);
+          if (info.availableQty < needed) {
+            showToast(`「${eq.name}」の空き数量が不足しています（空き: ${info.availableQty} / 必要: ${needed}）`, 'error');
+            return;
+          }
+        }
+      }
+
+      // 2. ナンバー不要（数量管理）アイテムの検証
+      const validatedBulkItems = [];
+      for (const el of bulkItems) {
+        const eqName = normalizeText(el.getAttribute('data-eq-name'));
+        const eqModel = normalizeText(el.getAttribute('data-eq-model'));
+        const qty = Math.max(1, Number(el.getAttribute('data-qty') || 1));
+
+        const candidates = state.equipments.filter(
+          (eq) => normalizeText(eq.name) === eqName && normalizeText(eq.model) === eqModel
+        );
+        if (candidates.length > 0) {
+          const availQty = getAvailableCountForEquipmentModel(eqName, eqModel, req.startDate, req.dueDate, req.id);
+          if (availQty < qty) {
+            showToast(`「${eqName}」の空き数量が不足しています（空き: ${availQty} / 必要: ${qty}）`, 'error');
+            return;
+          }
+        }
+        validatedBulkItems.push({ eqName, eqModel, qty });
+      }
+
       const borrowerStr = `${req.studentId} ${req.studentName}`.trim();
       const newAssignedUnits = [];
 
+      // 3. ナンバー不要（数量管理）アイテムの貸出レコード生成
+      for (const bItem of validatedBulkItems) {
+        const syncId = generateId('RNT');
+        const rentalRec = normalizeRentalRecord({
+          syncId,
+          status: 'active',
+          equipmentId: BULK_ID_LABEL,
+          equipmentName: bItem.eqName,
+          equipmentModel: bItem.eqModel,
+          quantity: bItem.qty,
+          borrower: borrowerStr,
+          startDate: req.startDate,
+          dueDate: req.dueDate,
+          returnedDate: '',
+          note: req.purpose,
+          preRegId: req.id,
+          checkoutConfirmed: false,
+          checkedIn: false,
+        });
+
+        state.rentals.push(rentalRec);
+        trackDiff('rental', 'upsert', rentalRec);
+
+        newAssignedUnits.push({
+          syncId,
+          equipmentId: BULK_ID_LABEL,
+          equipmentName: bItem.eqName,
+          equipmentModel: bItem.eqModel,
+          quantity: bItem.qty,
+          checkedOut: false,
+          checkoutConfirmed: false,
+          checkedIn: false,
+          checkedInAt: '',
+        });
+      }
+
+      // 4. 個別機材ナンバー選択アイテムの貸出レコード生成
+      const mergedBulkFromSelect = new Map();
       for (const eqKey of selectedKeys) {
         const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
         if (!eq) {
           showToast('選択された機材マスタが見つかりません', 'error');
           return;
         }
+        if (isBulkManagedId(eq.id)) {
+          mergedBulkFromSelect.set(eqKey, (mergedBulkFromSelect.get(eqKey) || 0) + 1);
+          continue;
+        }
+
         const info = getUnitBookedInfoForPeriod(eq, req.startDate, req.dueDate, req.id);
         if (info.availableQty <= 0) {
           showToast(`「${eq.id} ${eq.name}」は対象期間に空きがありません`, 'error');
@@ -3622,6 +3845,41 @@
         });
       }
 
+      mergedBulkFromSelect.forEach((qty, eqKey) => {
+        const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
+        if (!eq) return;
+        const syncId = generateId('RNT');
+        const rentalRec = normalizeRentalRecord({
+          syncId,
+          status: 'active',
+          equipmentId: BULK_ID_LABEL,
+          equipmentName: eq.name,
+          equipmentModel: eq.model,
+          quantity: qty,
+          borrower: borrowerStr,
+          startDate: req.startDate,
+          dueDate: req.dueDate,
+          returnedDate: '',
+          note: req.purpose,
+          preRegId: req.id,
+          checkoutConfirmed: false,
+          checkedIn: false,
+        });
+        state.rentals.push(rentalRec);
+        trackDiff('rental', 'upsert', rentalRec);
+        newAssignedUnits.push({
+          syncId,
+          equipmentId: BULK_ID_LABEL,
+          equipmentName: eq.name,
+          equipmentModel: eq.model,
+          quantity: qty,
+          checkedOut: false,
+          checkoutConfirmed: false,
+          checkedIn: false,
+          checkedInAt: '',
+        });
+      });
+
       req.status = 'approved';
       req.assignedUnits = newAssignedUnits;
       trackDiff('preReg', 'upsert', req);
@@ -3638,7 +3896,7 @@
         bodyHtml: `
           <div class="space-y-2 text-xs">
             <p class="text-slate-600">学生へ伝える差し戻し理由・コメントを入力してください。</p>
-            <textarea id="rejectReasonInput" rows="3" placeholder="例: 希望機材の在庫が不足しているため、別の日程または代替機材へ変更してください。"
+            <textarea id="rejectReasonInput" rows="3" placeholder="例: 希望機材の在庫数量が不足しているため、別の日程または数量を変更してください。"
               class="w-full p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
           </div>
         `,
@@ -3663,7 +3921,7 @@
     }
 
     // =========================================================================
-    // 11. 職員タブ2: 出庫時チェックリスト（タップ/クリック開閉・完了ボタン確定）
+    // 11. 職員タブ2: 出庫時チェックリスト
     // =========================================================================
     function toggleCheckoutGroup(preRegId) {
       state.checkoutExpandedGroups[preRegId] = !state.checkoutExpandedGroups[preRegId];
@@ -3735,13 +3993,14 @@
               .map((req) => {
                 const units = req.assignedUnits || [];
                 const checkedCount = units.filter((u) => u.checkedOut).length;
+                const totalQty = units.reduce((sum, u) => sum + Math.max(1, Number(u.quantity || 1)), 0);
                 const allChecked = units.length > 0 && checkedCount === units.length;
                 const isExpanded = Boolean(state.checkoutExpandedGroups[req.id]);
 
                 const unitsHtml = isExpanded
                   ? `<div class="pt-3 border-t border-slate-100 space-y-2.5" data-no-toggle="true" onclick="event.stopPropagation()">
                       <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-slate-700">貸出機材チェックリスト（確認後に「出庫確認完了」を押してください）</span>
+                        <span class="text-xs font-extrabold text-slate-700">貸出機材・数量チェックリスト（確認後に「出庫確認完了」を押してください）</span>
                         <button type="button" onclick="checkAllCheckoutUnits('${escapeJsAttr(req.id)}')"
                           class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200">
                           すべてチェック
@@ -3750,6 +4009,7 @@
                       <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl">
                         ${units
                           .map((u) => {
+                            const isBulk = isBulkManagedId(u.equipmentId);
                             const eq = state.equipments.find((e) => e.id === u.equipmentId && e.name === u.equipmentName);
                             return `
                               <label class="p-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 text-xs">
@@ -3759,8 +4019,13 @@
                                     class="mt-0.5 w-5 h-5 rounded text-blue-600 focus:ring-blue-500 shrink-0" />
                                   <div>
                                     <div class="font-extrabold text-slate-900">
-                                      <span class="font-mono text-indigo-700 mr-1.5">${escapeHtml(u.equipmentId)}</span>
-                                      ${escapeHtml(u.equipmentName)} ${u.equipmentModel ? `(${escapeHtml(u.equipmentModel)})` : ''} ×${u.quantity}
+                                      ${
+                                        isBulk
+                                          ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-extrabold mr-1.5">数量管理</span>`
+                                          : `<span class="font-mono text-indigo-700 mr-1.5">${escapeHtml(u.equipmentId)}</span>`
+                                      }
+                                      ${escapeHtml(u.equipmentName)} ${u.equipmentModel ? `(${escapeHtml(u.equipmentModel)})` : ''}
+                                      <span class="ml-1.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-black">数量: ${u.quantity}</span>
                                     </div>
                                     ${eq && eq.note ? `<div class="text-[11px] text-slate-500 mt-0.5">付属品: ${escapeHtml(eq.note)}</div>` : ''}
                                   </div>
@@ -3797,7 +4062,7 @@
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-black text-blue-600">${isExpanded ? '▼' : '▶'}</span>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800">
-                          確認進捗: ${checkedCount} / ${units.length} 点
+                          確認進捗: ${checkedCount} / ${units.length} 項目（合計 ${totalQty} 点）
                         </span>
                         <span class="font-mono text-xs font-black text-indigo-700">${escapeHtml(req.studentId)}</span>
                         <span class="text-sm font-extrabold text-slate-900">${escapeHtml(req.studentName)}</span>
@@ -3821,11 +4086,11 @@
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="text-xs font-bold text-slate-600">
-            ※ 各欄を<strong>タップ／クリック</strong>すると貸出機材一覧が開きます。全機材をチェック後「出庫確認完了」を押すと確定します。
+            ※ 各欄を<strong>タップ／クリック</strong>すると貸出機材一覧が開きます。全機材・数量をチェック後「出庫確認完了」を押すと確定します。
           </div>
           <input type="text" id="checkoutSearchInput" value="${escapeHtml(state.checkoutSearch)}"
             oninput="state.checkoutSearch=this.value;handleSearchInputWithIme('checkoutSearchInput', () => renderWithFocusPreserved(renderCheckoutView))"
-            placeholder="学籍番号・氏名・管理番号で検索..."
+            placeholder="学籍番号・氏名・機材名で検索..."
             class="w-full sm:w-64 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div class="space-y-3">${cardsHtml}</div>
@@ -3833,7 +4098,7 @@
     }
 
     // =========================================================================
-    // 12. 職員タブ3: 返却時チェックリスト（タップ/クリック開閉・完了ボタン確定）
+    // 12. 職員タブ3: 返却時チェックリスト
     // =========================================================================
     function toggleCheckinGroup(preRegId) {
       state.checkinExpandedGroups[preRegId] = !state.checkinExpandedGroups[preRegId];
@@ -3910,13 +4175,14 @@
               .map((req) => {
                 const units = req.assignedUnits || [];
                 const checkedCount = units.filter((u) => u.checkedIn).length;
+                const totalQty = units.reduce((sum, u) => sum + Math.max(1, Number(u.quantity || 1)), 0);
                 const allChecked = units.length > 0 && checkedCount === units.length;
                 const isExpanded = Boolean(state.checkinExpandedGroups[req.id]);
 
                 const unitsHtml = isExpanded
                   ? `<div class="pt-3 border-t border-slate-100 space-y-2.5" data-no-toggle="true" onclick="event.stopPropagation()">
                       <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-slate-700">返却機材チェックリスト（確認後に「返却確認完了」を押すと返却履歴へ確定します）</span>
+                        <span class="text-xs font-extrabold text-slate-700">返却機材・数量チェックリスト（確認後に「返却確認完了」を押すと返却履歴へ確定します）</span>
                         <button type="button" onclick="checkAllCheckinUnits('${escapeJsAttr(req.id)}')"
                           class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">
                           すべてチェック
@@ -3925,6 +4191,7 @@
                       <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl">
                         ${units
                           .map((u) => {
+                            const isBulk = isBulkManagedId(u.equipmentId);
                             const eq = state.equipments.find((e) => e.id === u.equipmentId && e.name === u.equipmentName);
                             return `
                               <label class="p-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 text-xs">
@@ -3934,8 +4201,13 @@
                                     class="mt-0.5 w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 shrink-0" />
                                   <div>
                                     <div class="font-extrabold text-slate-900">
-                                      <span class="font-mono text-indigo-700 mr-1.5">${escapeHtml(u.equipmentId)}</span>
-                                      ${escapeHtml(u.equipmentName)} ${u.equipmentModel ? `(${escapeHtml(u.equipmentModel)})` : ''} ×${u.quantity}
+                                      ${
+                                        isBulk
+                                          ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-extrabold mr-1.5">数量管理</span>`
+                                          : `<span class="font-mono text-indigo-700 mr-1.5">${escapeHtml(u.equipmentId)}</span>`
+                                      }
+                                      ${escapeHtml(u.equipmentName)} ${u.equipmentModel ? `(${escapeHtml(u.equipmentModel)})` : ''}
+                                      <span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-black">数量: ${u.quantity}</span>
                                     </div>
                                     ${eq && eq.note ? `<div class="text-[11px] text-slate-500 mt-0.5">付属品: ${escapeHtml(eq.note)}</div>` : ''}
                                   </div>
@@ -3972,7 +4244,7 @@
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs font-black text-emerald-600">${isExpanded ? '▼' : '▶'}</span>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">
-                          返却進捗: ${checkedCount} / ${units.length} 点
+                          返却進捗: ${checkedCount} / ${units.length} 項目（合計 ${totalQty} 点）
                         </span>
                         <span class="font-mono text-xs font-black text-indigo-700">${escapeHtml(req.studentId)}</span>
                         <span class="text-sm font-extrabold text-slate-900">${escapeHtml(req.studentName)}</span>
@@ -3996,11 +4268,11 @@
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="text-xs font-bold text-slate-600">
-            ※ 各欄を<strong>タップ／クリック</strong>すると返却機材一覧が開きます。チェックを入れた後<strong>「返却確認完了」ボタン</strong>を押した時点で返却完了となります。
+            ※ 各欄を<strong>タップ／クリック</strong>すると返却機材一覧が開きます。数量・付属品を確認してチェック後<strong>「返却確認完了」ボタン</strong>を押すと返却完了となります。
           </div>
           <input type="text" id="checkinSearchInput" value="${escapeHtml(state.checkinSearch)}"
             oninput="state.checkinSearch=this.value;handleSearchInputWithIme('checkinSearchInput', () => renderWithFocusPreserved(renderCheckinView))"
-            placeholder="学籍番号・氏名・管理番号で検索..."
+            placeholder="学籍番号・氏名・機材名で検索..."
             class="w-full sm:w-64 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div class="space-y-3">${cardsHtml}</div>
@@ -4008,7 +4280,7 @@
     }
 
     // =========================================================================
-    // 13. 職員タブ4: 貸出中・予約（同一日時・貸出人集約＆タップ/クリック展開）
+    // 13. 職員タブ4: 貸出中・予約
     // =========================================================================
     function toggleActiveGroup(groupKey) {
       state.activeExpandedGroups[groupKey] = !state.activeExpandedGroups[groupKey];
@@ -4020,7 +4292,7 @@
       if (!r) return;
       openCustomModal({
         title: '返却完了の確認',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>ID: ${escapeHtml(r.equipmentId)} ${escapeHtml(r.equipmentName)}</strong>（${escapeHtml(r.borrower)}）を返却済みにしますか？</p>`,
+        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>${escapeHtml(r.equipmentId)} ${escapeHtml(r.equipmentName)} ×${r.quantity}</strong>（${escapeHtml(r.borrower)}）を返却済みにしますか？</p>`,
         buttons: [
           { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
           {
@@ -4054,13 +4326,14 @@
         return k === groupKey;
       });
       if (targetRentals.length === 0) return;
+      const totalQty = targetRentals.reduce((s, r) => s + Math.max(1, Number(r.quantity || 1)), 0);
       openCustomModal({
         title: 'グループ一括返却完了の確認',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>${escapeHtml(targetRentals[0].borrower)}</strong> の貸出機材（計 <strong>${targetRentals.length} 件</strong>）をまとめて返却済みにしますか？</p>`,
+        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>${escapeHtml(targetRentals[0].borrower)}</strong> の貸出機材（<strong>${targetRentals.length} 項目 / 合計数量 ${totalQty}</strong>）をまとめて返却済みにしますか？</p>`,
         buttons: [
           { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
           {
-            label: `${targetRentals.length}件を返却完了にする`,
+            label: '一括で返却完了にする',
             className: 'bg-emerald-600 hover:bg-emerald-700 text-white',
             onClick: () => {
               const nowStr = formatDateTimeIsoLocal(new Date());
@@ -4080,7 +4353,7 @@
               scheduleDiffPush();
               closeCustomModal();
               renderStaffView();
-              showToast(`${targetRentals.length}件を返却完了として記録しました`, 'success');
+              showToast(`${targetRentals.length}項目を返却完了として記録しました`, 'success');
             },
           },
         ],
@@ -4140,8 +4413,8 @@
                   <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
                       <th class="py-3 px-3.5">状態</th>
-                      <th class="py-3 px-3.5">管理番号</th>
-                      <th class="py-3 px-3.5">数量</th>
+                      <th class="py-3 px-3.5">管理番号 / 機材概要</th>
+                      <th class="py-3 px-3.5">貸出数量</th>
                       <th class="py-3 px-3.5">貸出人</th>
                       <th class="py-3 px-3.5">貸出開始〜返却予定</th>
                       <th class="py-3 px-3.5">出庫確認</th>
@@ -4181,6 +4454,11 @@
                           ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">出庫待ち</span>`
                           : `<span class="text-slate-400">職員登録</span>`;
 
+                        const isFirstBulk = isBulkManagedId(first.equipmentId);
+                        const firstIdBadge = isFirstBulk
+                          ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-[11px]">数量管理</span>`
+                          : `<span class="font-mono font-black text-indigo-700">${escapeHtml(first.equipmentId)}</span>`;
+
                         const summaryRow = `
                           <tr onclick="handleInteractiveContainerClick(event, () => toggleActiveGroup('${escapeJsAttr(grp.key)}'))"
                             class="hover:bg-indigo-50/40 cursor-pointer select-none transition ${
@@ -4190,10 +4468,11 @@
                             <td class="py-3 px-3.5 whitespace-nowrap">
                               <div class="flex items-center gap-1.5">
                                 <span class="text-[10px] font-black text-indigo-600">${isExpanded ? '▼' : '▶'}</span>
-                                <span class="font-mono font-black text-indigo-700">${escapeHtml(first.equipmentId)}</span>
+                                ${firstIdBadge}
+                                <span class="font-bold text-slate-800">${escapeHtml(first.equipmentName)}</span>
                                 ${
                                   isMulti
-                                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-100 text-indigo-800">他${grp.items.length - 1}件</span>`
+                                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-100 text-indigo-800">他${grp.items.length - 1}種</span>`
                                     : ''
                                 }
                               </div>
@@ -4223,67 +4502,61 @@
                                     <button type="button" onclick="completeSingleRentalReturn('${escapeJsAttr(first.syncId)}')"
                                       class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">
                                       返却完了
-                                    </button>
-                                    <button type="button" onclick="deleteSingleRentalRecord('${escapeJsAttr(first.syncId)}')"
-                                      class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
-                                      削除
                                     </button>`
                               }
                             </td>
                           </tr>
                         `;
 
-                        if (!isExpanded) return summaryRow;
+                        const detailRow = isExpanded
+                          ? `<tr class="bg-slate-50/90">
+                              <td colspan="7" class="px-4 py-3">
+                                <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                                  <div class="text-[11px] font-extrabold text-slate-700">貸出機材・数量詳細（計 ${grp.items.length} 項目 / 合計数量 ${totalQty}）</div>
+                                  <div class="divide-y divide-slate-100">
+                                    ${grp.items
+                                      .map((r) => {
+                                        const isBulkItem = isBulkManagedId(r.equipmentId);
+                                        const itemCheckBadge = r.checkoutConfirmed
+                                          ? `<span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-blue-100 text-blue-800">✓ 出庫済</span>`
+                                          : r.preRegId
+                                          ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">出庫待ち</span>`
+                                          : `<span class="text-slate-400 text-[11px]">職員登録</span>`;
+                                        return `
+                                          <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                            <div>
+                                              ${
+                                                isBulkItem
+                                                  ? `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-[11px] mr-1.5">数量管理</span>`
+                                                  : `<span class="font-mono font-black text-indigo-700 mr-2">${escapeHtml(r.equipmentId)}</span>`
+                                              }
+                                              <span class="font-extrabold text-slate-900">${escapeHtml(r.equipmentName)}</span>
+                                              ${r.equipmentModel ? `<span class="text-slate-500 ml-1">(${escapeHtml(r.equipmentModel)})</span>` : ''}
+                                              <span class="ml-2 px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-700">数量: ${r.quantity}</span>
+                                              ${r.note ? `<div class="text-[11px] text-slate-500 mt-0.5">目的・備考: ${escapeHtml(r.note)}</div>` : ''}
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                              ${itemCheckBadge}
+                                              <button type="button" onclick="openEditPeriodModal('${escapeJsAttr(r.syncId)}')"
+                                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+                                                期間変更
+                                              </button>
+                                              <button type="button" onclick="completeSingleRentalReturn('${escapeJsAttr(r.syncId)}')"
+                                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">
+                                                返却完了
+                                              </button>
+                                            </div>
+                                          </div>
+                                        `;
+                                      })
+                                      .join('')}
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>`
+                          : '';
 
-                        const detailRows = grp.items
-                          .map((item, idx) => {
-                            const itemState = getRentalTemporalState(item, now);
-                            const itemStBadge =
-                              itemState === 'overdue'
-                                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">延滞中</span>`
-                                : itemState === 'scheduled'
-                                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700">予約中</span>`
-                                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">貸出中</span>`;
-                            const itemCheckBadge = item.checkoutConfirmed
-                              ? `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-100 text-blue-800">✓ 出庫済</span>`
-                              : item.preRegId
-                              ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">出庫待ち</span>`
-                              : `<span class="text-slate-400">職員登録</span>`;
-
-                            return `
-                              <tr class="bg-slate-50/90 hover:bg-slate-100/70">
-                                <td class="py-2.5 px-3.5 whitespace-nowrap border-l-4 border-indigo-400">${itemStBadge}</td>
-                                <td class="py-2.5 pl-4 pr-3.5 whitespace-nowrap">
-                                  <span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>
-                                  <span class="font-mono font-black text-indigo-700">${escapeHtml(item.equipmentId)}</span>
-                                </td>
-                                <td class="py-2.5 px-3.5 font-bold text-slate-700">${item.quantity}</td>
-                                <td colspan="2" class="py-2.5 px-3.5">
-                                  <span class="font-extrabold text-slate-900">${escapeHtml(item.equipmentName)}</span>
-                                  ${item.equipmentModel ? `<span class="text-[11px] text-slate-500 ml-1.5">(${escapeHtml(item.equipmentModel)})</span>` : ''}
-                                  ${item.note ? `<span class="text-[11px] text-slate-400 ml-2">※${escapeHtml(item.note)}</span>` : ''}
-                                </td>
-                                <td class="py-2.5 px-3.5 whitespace-nowrap">${itemCheckBadge}</td>
-                                <td class="py-2.5 px-3.5 text-right whitespace-nowrap space-x-1">
-                                  <button type="button" onclick="openEditPeriodModal('${escapeJsAttr(item.syncId)}')"
-                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
-                                    期間変更
-                                  </button>
-                                  <button type="button" onclick="completeSingleRentalReturn('${escapeJsAttr(item.syncId)}')"
-                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white">
-                                    返却完了
-                                  </button>
-                                  <button type="button" onclick="deleteSingleRentalRecord('${escapeJsAttr(item.syncId)}')"
-                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
-                                    削除
-                                  </button>
-                                </td>
-                              </tr>
-                            `;
-                          })
-                          .join('');
-
-                        return summaryRow + detailRows;
+                        return summaryRow + detailRow;
                       })
                       .join('')}
                   </tbody>
@@ -4292,7 +4565,7 @@
             </div>`;
 
       container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-1.5">${filterBtns}</div>
           <input type="text" id="activeSearchInput" value="${escapeHtml(state.activeSearch)}"
             oninput="state.activeSearch=this.value;handleSearchInputWithIme('activeSearchInput', () => renderWithFocusPreserved(renderActiveView))"
@@ -4303,254 +4576,187 @@
       `;
     }
 
+    function openEditPeriodModal(syncId) {
+      const r = state.rentals.find((x) => x.syncId === syncId);
+      if (!r) return;
+      document.getElementById('editPeriodSyncId').value = r.syncId;
+      document.getElementById('editPeriodTargetInfo').textContent = `${r.equipmentId} ${r.equipmentName}（数量: ${r.quantity}）／ 貸出人: ${r.borrower}`;
+      const sDt = parseDateTime(r.startDate);
+      const dDt = parseDateTime(r.dueDate);
+      document.getElementById('editPeriodStart').value = sDt ? formatDateTimeIsoLocal(sDt) : r.startDate;
+      document.getElementById('editPeriodDue').value = dDt ? formatDateTimeIsoLocal(dDt) : r.dueDate;
+      document.getElementById('editPeriodModal').classList.remove('hidden');
+      updateBodyScrollLock();
+    }
+
+    function closeEditPeriodModal() {
+      document.getElementById('editPeriodModal').classList.add('hidden');
+      updateBodyScrollLock();
+    }
+
+    function saveEditedRentalPeriod() {
+      const syncId = document.getElementById('editPeriodSyncId').value;
+      const newStart = document.getElementById('editPeriodStart').value;
+      const newDue = document.getElementById('editPeriodDue').value;
+      if (!newStart || !newDue) {
+        showToast('開始日時と返却予定日時を入力してください', 'error');
+        return;
+      }
+      const sDt = parseDateTime(newStart);
+      const dDt = parseDateTime(newDue);
+      if (!sDt || !dDt || dDt.getTime() <= sDt.getTime()) {
+        showToast('返却予定日時は貸出開始日時より後にしてください', 'error');
+        return;
+      }
+      const r = state.rentals.find((x) => x.syncId === syncId);
+      if (!r) return;
+      r.startDate = newStart;
+      r.dueDate = newDue;
+      trackDiff('rental', 'upsert', r);
+      if (r.preRegId) {
+        const pr = state.preRegistrations.find((p) => p.id === r.preRegId);
+        if (pr) {
+          pr.startDate = newStart;
+          pr.dueDate = newDue;
+          trackDiff('preReg', 'upsert', pr);
+        }
+      }
+      scheduleDiffPush();
+      closeEditPeriodModal();
+      renderStaffView();
+      showToast('貸出・返却予定日時を更新しました', 'success');
+    }
+
     // =========================================================================
-    // 14. 職員タブ5: カレンダー（機材情報がある機材のみ表示・タップ詳細表示）
+    // 14. 職員タブ5: カレンダー
     // =========================================================================
-    function changeCalendarMonth(delta) {
+    function shiftCalendarMonth(delta) {
       let m = state.calendarMonth + delta;
       let y = state.calendarYear;
-      if (m < 0) {
-        m = 11;
+      while (m < 0) {
+        m += 12;
         y -= 1;
-      } else if (m > 11) {
-        m = 0;
+      }
+      while (m > 11) {
+        m -= 12;
         y += 1;
       }
-      state.calendarMonth = m;
       state.calendarYear = y;
+      state.calendarMonth = m;
       renderCalendarView();
     }
 
-    function jumpCalendarToYearMonth(year, month) {
-      state.calendarYear = Number(year);
-      state.calendarMonth = Number(month);
-      renderCalendarView();
-    }
-
-    function resetCalendarToCurrentMonth() {
+    function resetCalendarToThisMonth() {
       const now = new Date();
       state.calendarYear = now.getFullYear();
       state.calendarMonth = now.getMonth();
       renderCalendarView();
     }
 
+    function toggleCalendarOnlyWithEvents() {
+      state.calendarOnlyWithEvents = !state.calendarOnlyWithEvents;
+      renderCalendarView();
+    }
+
     async function syncCalendarWithSheet(silent = false) {
       if (!state.gasUrl) {
-        if (!silent) {
-          openGasSettingsModal();
-          showToast('先にGAS URLを設定してください', 'warning');
-        }
+        if (!silent) showToast('GAS URLが未設定のためローカルデータを表示しています', 'info');
+        renderCalendarView();
         return;
       }
       if (getPendingDiffCount() > 0) {
         await flushPendingDiffsToGas(true);
       }
       await pullFromGasNow(silent);
-      if (state.role === 'staff' && state.staffTab === 'calendar') {
-        renderCalendarView();
-      }
     }
 
-    function isSameEquipmentForCalendar(eq, targetId, targetName, targetModel) {
-      const eqId = normalizeText(eq.id) || BULK_ID_LABEL;
-      const tId = normalizeText(targetId) || BULK_ID_LABEL;
-      const eqName = normalizeText(eq.name);
-      const tName = normalizeText(targetName);
-      const eqModel = normalizeText(eq.model);
-      const tModel = normalizeText(targetModel);
-
-      if (eq.isPendingUnassigned || tId === '仮登録(未割当)') {
-        return eqId === tId && eqName === tName && eqModel === tModel;
-      }
-
-      if (eqId !== tId) return false;
-
-      if (tModel) {
-        if (eqModel !== tModel) return false;
-        if (tName && eqName && eqName !== tName && eqModel !== tName) return false;
-        return true;
-      }
-
-      if (!eqModel) {
-        return !tName || !eqName || eqName === tName;
-      }
-
-      if (tName && eqModel === tName) {
-        return true;
-      }
-
-      if (tName && eqName === tName) {
-        const hasOtherModelWithSameIdAndName = state.equipments.some(
-          (other) =>
-            normalizeText(other.id) === eqId &&
-            normalizeText(other.name) === eqName &&
-            normalizeText(other.model) !== eqModel
-        );
-        return !hasOtherModelWithSameIdAndName;
-      }
-
-      return false;
-    }
-
-    function getCalendarEquipmentsUniqueList() {
-      const result = [];
-      const seenKeys = new Set();
-
-      const addUniqueEq = (rawEq) => {
-        const id = normalizeText(rawEq.id) || BULK_ID_LABEL;
-        const name = normalizeText(rawEq.name) || '名称未設定機材';
-        const model = normalizeText(rawEq.model);
-        const category = normalizeText(rawEq.category) || 'その他';
-        const isPendingUnassigned = Boolean(rawEq.isPendingUnassigned || id === '仮登録(未割当)');
-        const dedupKey = isPendingUnassigned
-          ? `PENDING::${name}||${model}`
-          : `${name}||${model}||${id}`;
-        if (seenKeys.has(dedupKey)) return;
-        seenKeys.add(dedupKey);
-        result.push({
-          id,
-          name,
-          model,
-          category,
-          isPendingUnassigned,
-          sortOrder: Number(rawEq.sortOrder || 9999),
-        });
-      };
-
-      getSortedEquipments().forEach(({ eq }) => addUniqueEq(eq));
+    function buildCalendarEventsForEquipment(eq, monthStart, monthEnd) {
+      const events = [];
+      const eqKey = getEquipmentKey(eq);
+      const now = new Date();
 
       state.rentals.forEach((r) => {
-        expandCommaSeparatedRentalRecords(r).forEach((item) => {
-          addUniqueEq({
-            id: item.equipmentId,
-            name: item.equipmentName,
-            model: item.equipmentModel,
-            category: 'その他',
-            sortOrder: 9999,
-          });
-        });
-      });
+        const rId = isBulkManagedId(r.equipmentId) ? BULK_ID_LABEL : normalizeText(r.equipmentId);
+        const rKey = `${normalizeText(r.equipmentName)}||${normalizeText(r.equipmentModel)}||${rId}`;
+        if (rKey !== eqKey) return;
+        if (!isCalendarPeriodOverlapping(r.startDate, r.dueDate, monthStart, monthEnd)) return;
 
-      state.preRegistrations.forEach((req) => {
-        if (req.status === 'pending') {
-          (req.items || []).forEach((it) => {
-            addUniqueEq({
-              id: '仮登録(未割当)',
-              name: it.equipmentName,
-              model: it.equipmentModel,
-              category: '仮登録(未割当)',
-              isPendingUnassigned: true,
-              sortOrder: 99999,
-            });
-          });
+        const tState = getRentalTemporalState(r, now);
+        let type = 'active';
+        let label = '貸出中';
+        if (tState === 'returned') {
+          type = 'returned';
+          label = '返却済';
+        } else if (tState === 'overdue') {
+          type = 'overdue';
+          label = '延滞中';
+        } else if (tState === 'scheduled') {
+          type = 'scheduled';
+          label = '予約中';
+        } else if (r.preRegId && !r.checkoutConfirmed) {
+          type = 'approved_wait';
+          label = '承認済・出庫待ち';
         }
+
+        const qtySuffix = Number(r.quantity || 1) > 1 ? ` ×${r.quantity}` : '';
+        events.push({
+          id: r.syncId,
+          type,
+          statusLabel: label,
+          borrower: r.borrower || '貸出人未設定',
+          startDate: r.startDate,
+          dueDate: r.dueDate,
+          returnedDate: r.returnedDate || '',
+          note: r.note || '',
+          quantity: Number(r.quantity || 1),
+          title: `${r.borrower || '貸出人未設定'}（${label}${qtySuffix}）`,
+        });
       });
 
-      return result;
-    }
+      state.preRegistrations.forEach((pr) => {
+        if (pr.status !== 'pending') return;
+        if (!isCalendarPeriodOverlapping(pr.startDate, pr.dueDate, monthStart, monthEnd)) return;
+        const matchedItem = (pr.items || []).find(
+          (it) =>
+            normalizeText(it.equipmentName) === normalizeText(eq.name) &&
+            normalizeText(it.equipmentModel) === normalizeText(eq.model)
+        );
+        if (!matchedItem) return;
 
-    function getCalendarEventsForEquipment(eq, now) {
-      const events = [];
-      const seenEventKeys = new Set();
-
-      if (eq.isPendingUnassigned) {
-        state.preRegistrations.forEach((req) => {
-          if (req.status !== 'pending') return;
-          (req.items || []).forEach((it) => {
-            if (isSameEquipmentForCalendar(eq, '仮登録(未割当)', it.equipmentName, it.equipmentModel)) {
-              const evKey = `PENDING::${req.id}::${it.equipmentName}::${it.equipmentModel || ''}`;
-              if (seenEventKeys.has(evKey)) return;
-              seenEventKeys.add(evKey);
-              events.push({
-                kind: 'pending',
-                statusLabel: '仮登録(承認待ち)',
-                borrower: `${req.studentId} ${req.studentName}`,
-                equipmentId: '未割当',
-                equipmentName: it.equipmentName,
-                equipmentModel: it.equipmentModel || '',
-                quantity: Number(it.quantity || 1),
-                startDate: req.startDate,
-                dueDate: req.dueDate,
-                endDateForBar: req.dueDate,
-                returnedDate: '',
-                note: req.purpose,
-                barClass: 'bg-amber-400 border-amber-500 text-amber-950',
-              });
-            }
-          });
-        });
-        return events;
-      }
-
-      state.rentals.forEach((rawR) => {
-        expandCommaSeparatedRentalRecords(rawR).forEach((r) => {
-          if (!isSameEquipmentForCalendar(eq, r.equipmentId, r.equipmentName, r.equipmentModel)) return;
-          const evKey = `RNT::${r.syncId}::${r.equipmentId}::${r.equipmentName}::${r.equipmentModel || ''}`;
-          if (seenEventKeys.has(evKey)) return;
-          seenEventKeys.add(evKey);
-
-          const st = getRentalTemporalState(r, now);
-          let barClass = 'bg-indigo-600 border-indigo-700 text-white';
-          let statusLabel = '貸出中';
-          let endDateForBar = r.dueDate;
-
-          if (st === 'returned') {
-            barClass = 'bg-slate-400 border-slate-500 text-white';
-            statusLabel = '返却済';
-            endDateForBar = r.returnedDate || r.dueDate;
-          } else if (st === 'overdue') {
-            barClass = 'bg-rose-600 border-rose-700 text-white';
-            statusLabel = '延滞中';
-          } else if (st === 'scheduled') {
-            barClass = 'bg-sky-500 border-sky-600 text-white';
-            statusLabel = '予約中';
-          } else if (r.preRegId && !r.checkoutConfirmed) {
-            barClass = 'bg-blue-500 border-blue-600 text-white';
-            statusLabel = '承認済(出庫待ち)';
-          }
-
-          events.push({
-            kind: st,
-            statusLabel,
-            borrower: r.borrower,
-            equipmentId: r.equipmentId,
-            equipmentName: r.equipmentName,
-            equipmentModel: r.equipmentModel,
-            quantity: Number(r.quantity || 1),
-            startDate: r.startDate,
-            dueDate: r.dueDate,
-            endDateForBar,
-            returnedDate: r.returnedDate || '',
-            note: r.note,
-            barClass,
-          });
+        const borrowerName = `${pr.studentId} ${pr.studentName}`.trim();
+        events.push({
+          id: `${pr.id}::${eqKey}`,
+          type: 'pending',
+          statusLabel: '仮登録（承認待ち）',
+          borrower: borrowerName,
+          startDate: pr.startDate,
+          dueDate: pr.dueDate,
+          returnedDate: '',
+          note: pr.purpose || '',
+          quantity: Number(matchedItem.quantity || 1),
+          title: `${borrowerName}（仮登録・承認待ち ×${matchedItem.quantity || 1}）`,
         });
       });
 
       return events;
     }
 
-    function openCalendarEventDetailModal(encodedJson) {
-      try {
-        const ev = JSON.parse(decodeURIComponent(encodedJson));
-        openCustomModal({
-          title: `カレンダー予約・貸出詳細（${ev.statusLabel}）`,
-          bodyHtml: `
-            <div class="space-y-2 text-xs">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div><span class="font-bold text-slate-500">状態:</span> <span class="font-extrabold text-slate-900">${escapeHtml(ev.statusLabel)}</span></div>
-                <div><span class="font-bold text-slate-500">機材:</span> <span class="font-mono font-bold text-indigo-700">${escapeHtml(ev.equipmentId)}</span> ${escapeHtml(ev.equipmentName)} ${ev.equipmentModel ? `(${escapeHtml(ev.equipmentModel)})` : ''} ×${ev.quantity}</div>
-                <div><span class="font-bold text-slate-500">貸出人:</span> <span class="font-extrabold text-slate-900">${escapeHtml(ev.borrower)}</span></div>
-                <div><span class="font-bold text-slate-500">開始日時:</span> ${escapeHtml(formatDateTimeDisplay(ev.startDate))}</div>
-                <div><span class="font-bold text-slate-500">返却予定:</span> ${escapeHtml(formatDateTimeDisplay(ev.dueDate))}</div>
-                ${ev.returnedDate ? `<div><span class="font-bold text-slate-500">実返却日時:</span> ${escapeHtml(formatDateTimeDisplay(ev.returnedDate))}</div>` : ''}
-                ${ev.note ? `<div><span class="font-bold text-slate-500">目的・備考:</span> ${escapeHtml(ev.note)}</div>` : ''}
-              </div>
-            </div>
-          `,
-          buttons: [{ label: '閉じる', className: 'bg-slate-800 text-white', onClick: closeCustomModal }],
-        });
-      } catch (e) {}
+    function openCalendarEventDetailModal(title, borrower, statusLabel, startDate, dueDate, returnedDate, note, qty) {
+      openCustomModal({
+        title: title || '機材スケジュール詳細',
+        bodyHtml: `
+          <div class="space-y-2 text-xs">
+            <div><span class="font-bold text-slate-500">状態:</span> <span class="font-extrabold text-slate-900">${escapeHtml(statusLabel)}</span></div>
+            <div><span class="font-bold text-slate-500">貸出人 / 申請者:</span> <span class="font-extrabold text-slate-900">${escapeHtml(borrower)}</span></div>
+            <div><span class="font-bold text-slate-500">貸出数量:</span> <span class="font-extrabold text-indigo-700">${escapeHtml(String(qty || 1))}</span></div>
+            <div><span class="font-bold text-slate-500">開始日時:</span> ${escapeHtml(formatDateTimeDisplay(startDate))}</div>
+            <div><span class="font-bold text-slate-500">返却予定日時:</span> ${escapeHtml(formatDateTimeDisplay(dueDate))}</div>
+            ${returnedDate ? `<div><span class="font-bold text-slate-500">実返却日時:</span> ${escapeHtml(formatDateTimeDisplay(returnedDate))}</div>` : ''}
+            ${note ? `<div><span class="font-bold text-slate-500">目的・備考:</span> ${escapeHtml(note)}</div>` : ''}
+          </div>
+        `,
+        buttons: [{ label: '閉じる', className: 'bg-indigo-600 text-white', onClick: closeCustomModal }],
+      });
     }
 
     function renderCalendarView() {
@@ -4560,17 +4766,12 @@
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const monthStart = new Date(year, month, 1, 0, 0, 0);
       const monthEnd = new Date(year, month, daysInMonth, 23, 59, 59);
-      const now = new Date();
-      const isCurrentMonth = now.getFullYear() === year && now.getMonth() === month;
-      const todayDate = now.getDate();
 
-      const allUniqueEquipments = getCalendarEquipmentsUniqueList();
-      const catSet = new Set(getAllCategories());
-      allUniqueEquipments.forEach((eq) => {
-        if (eq.category) catSet.add(eq.category);
-      });
-      const categories = ['ALL', ...Array.from(catSet)];
+      const today = new Date();
+      const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+      const todayDate = today.getDate();
 
+      const categories = ['ALL', ...getAllCategories()];
       const catOptions = categories
         .map(
           (c) =>
@@ -4581,255 +4782,242 @@
         .join('');
 
       const q = normalizeText(state.calendarSearch).toLowerCase();
-
-      // 各機材の稼働イベント（当月分を含む）を算出
-      const enrichedEquipments = allUniqueEquipments.map((eq) => {
-        const eqEvents = getCalendarEventsForEquipment(eq, now);
-        const monthEvents = eqEvents
-          .filter((ev) => isCalendarPeriodOverlapping(ev.startDate, ev.endDateForBar, monthStart, monthEnd))
-          .sort((a, b) => {
-            const sa = parseDateTime(a.startDate);
-            const sb = parseDateTime(b.startDate);
-            return (sa ? sa.getTime() : 0) - (sb ? sb.getTime() : 0);
-          });
-        return { eq, eqEvents, monthEvents };
-      });
-
-      const eqList = enrichedEquipments.filter(({ eq, monthEvents }) => {
-        // 機材情報（貸出・予約・仮登録・返却など）がある機材のみ表示
-        if (state.calendarOnlyWithEvents && monthEvents.length === 0) return false;
+      const allCandidateEquipments = getSortedEquipments().filter(({ eq }) => {
         if (state.calendarCategory !== 'ALL' && eq.category !== state.calendarCategory) return false;
-        if (!q) return true;
-        return (
-          eq.id.toLowerCase().includes(q) ||
-          eq.name.toLowerCase().includes(q) ||
-          eq.model.toLowerCase().includes(q) ||
-          eq.category.toLowerCase().includes(q)
-        );
+        if (q) {
+          const hit =
+            eq.id.toLowerCase().includes(q) ||
+            eq.name.toLowerCase().includes(q) ||
+            eq.model.toLowerCase().includes(q) ||
+            eq.category.toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
       });
 
-      const dayColMinWidth = 34;
-      const timelineMinWidth = daysInMonth * dayColMinWidth;
-      const weekNames = ['日', '月', '火', '水', '木', '金', '土'];
+      const rowsWithEvents = allCandidateEquipments.map(({ eq }) => ({
+        eq,
+        events: buildCalendarEventsForEquipment(eq, monthStart, monthEnd),
+      }));
 
-      let dayHeadersHtml = '';
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dt = new Date(year, month, d);
-        const dow = dt.getDay();
+      const visibleRows = state.calendarOnlyWithEvents
+        ? rowsWithEvents.filter((row) => row.events.length > 0)
+        : rowsWithEvents;
+
+      const hiddenCount = rowsWithEvents.length - visibleRows.length;
+
+      const dayHeaders = Array.from({ length: daysInMonth }, (_, i) => {
+        const d = i + 1;
+        const dow = new Date(year, month, d).getDay();
         const isToday = isCurrentMonth && d === todayDate;
-        const headerBg = isToday
+        const bgCls = isToday
           ? 'bg-indigo-600 text-white'
           : dow === 0
           ? 'bg-rose-50 text-rose-600'
           : dow === 6
-          ? 'bg-sky-50 text-sky-600'
-          : 'bg-slate-50 text-slate-700';
-
-        dayHeadersHtml += `
-          <div class="flex-1 text-center py-1.5 border-r border-slate-200 last:border-r-0 ${headerBg}" style="min-width:${dayColMinWidth}px">
-            <div class="text-[11px] font-black leading-none">${d}</div>
-            <div class="text-[9px] font-bold mt-0.5 opacity-80">${weekNames[dow]}</div>
-          </div>
-        `;
-      }
+          ? 'bg-blue-50 text-blue-600'
+          : 'bg-slate-50 text-slate-600';
+        const dowLabel = ['日', '月', '火', '水', '木', '金', '土'][dow];
+        return `<th class="min-w-[34px] py-2 px-1 text-center border-l border-slate-200 ${bgCls}">
+          <div class="text-[11px] font-black leading-none">${d}</div>
+          <div class="text-[9px] font-bold mt-0.5 opacity-80">${dowLabel}</div>
+        </th>`;
+      }).join('');
 
       const rowsHtml =
-        eqList.length === 0
-          ? `<div class="p-8 text-center text-xs font-bold text-slate-400">
+        visibleRows.length === 0
+          ? `<tr><td colspan="${daysInMonth + 1}" class="p-8 text-center text-xs font-bold text-slate-400">
               ${
                 state.calendarOnlyWithEvents
-                  ? `${year}年${month + 1}月に貸出・予約などの機材情報がある機材はありません`
-                  : '条件に一致する機材がありません'
+                  ? 'この月に貸出・予約・仮登録がある機材はありません（「すべて表示」に切り替えると全機材を確認できます）'
+                  : '該当する機材がありません'
               }
-            </div>`
-          : eqList
-              .map(({ eq, monthEvents }) => {
-                const lanes = [];
-                monthEvents.forEach((ev) => {
-                  const sDt = parseDateTime(ev.startDate) || monthStart;
-                  const eDt = parseDateTime(ev.endDateForBar) || sDt;
-                  const clampedStart = sDt.getTime() < monthStart.getTime() ? monthStart : sDt;
-                  const clampedEnd = eDt.getTime() > monthEnd.getTime() ? monthEnd : eDt;
+            </td></tr>`
+          : visibleRows
+              .map(({ eq, events }) => {
+                const isBulk = isBulkManagedId(eq.id);
+                const eventBarsHtml = events
+                  .map((ev) => {
+                    const sDt = parseDateTime(ev.startDate) || monthStart;
+                    const eDt = parseDateTime(ev.dueDate) || monthEnd;
+                    const clampedStart = sDt.getTime() < monthStart.getTime() ? monthStart : sDt;
+                    const clampedEnd = eDt.getTime() > monthEnd.getTime() ? monthEnd : eDt;
 
-                  const startDay = clampedStart.getDate();
-                  const endDay = Math.max(startDay, clampedEnd.getDate());
+                    const startDay = clampedStart.getDate();
+                    const endDay = Math.max(startDay, clampedEnd.getDate());
+                    const leftPct = ((startDay - 1) / daysInMonth) * 100;
+                    const widthPct = ((endDay - startDay + 1) / daysInMonth) * 100;
 
-                  let placedLane = -1;
-                  for (let l = 0; l < lanes.length; l++) {
-                    const conflict = lanes[l].some(
-                      (existing) => !(endDay < existing.startDay || startDay > existing.endDay)
-                    );
-                    if (!conflict) {
-                      placedLane = l;
-                      break;
-                    }
-                  }
-                  if (placedLane === -1) {
-                    placedLane = lanes.length;
-                    lanes.push([]);
-                  }
-                  lanes[placedLane].push({ ev, startDay, endDay });
-                });
+                    const barColorMap = {
+                      active: 'bg-indigo-600 text-white border-indigo-700',
+                      approved_wait: 'bg-blue-600 text-white border-blue-700',
+                      scheduled: 'bg-sky-500 text-white border-sky-600',
+                      overdue: 'bg-rose-600 text-white border-rose-700',
+                      pending: 'bg-amber-400 text-amber-950 border-amber-500',
+                      returned: 'bg-slate-400 text-white border-slate-500',
+                    };
+                    const barCls = barColorMap[ev.type] || barColorMap.active;
 
-                const laneCount = Math.max(1, lanes.length);
-                const rowHeightPx = Math.max(44, laneCount * 26 + 12);
+                    return `
+                      <button type="button"
+                        onclick="openCalendarEventDetailModal('${escapeJsAttr(
+                          `${eq.id} ${eq.name}`
+                        )}', '${escapeJsAttr(ev.borrower)}', '${escapeJsAttr(
+                          ev.statusLabel
+                        )}', '${escapeJsAttr(ev.startDate)}', '${escapeJsAttr(
+                          ev.dueDate
+                        )}', '${escapeJsAttr(ev.returnedDate)}', '${escapeJsAttr(ev.note)}', '${escapeJsAttr(
+                          String(ev.quantity || 1)
+                        )}')"
+                        style="left: calc(${leftPct}% + 2px); width: calc(${widthPct}% - 4px);"
+                        title="${escapeHtml(ev.title)}"
+                        class="absolute top-1.5 h-6 px-1.5 rounded-md border text-[10px] font-extrabold truncate shadow-xs hover:brightness-95 transition text-left z-10 ${barCls}">
+                        ${escapeHtml(ev.title)}
+                      </button>
+                    `;
+                  })
+                  .join('');
 
-                let dayGridBgHtml = '';
-                for (let d = 1; d <= daysInMonth; d++) {
-                  const dt = new Date(year, month, d);
-                  const dow = dt.getDay();
+                const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
+                  const d = i + 1;
+                  const dow = new Date(year, month, d).getDay();
                   const isToday = isCurrentMonth && d === todayDate;
                   const cellBg = isToday
                     ? 'bg-indigo-50/60'
                     : dow === 0
                     ? 'bg-rose-50/30'
                     : dow === 6
-                    ? 'bg-sky-50/30'
+                    ? 'bg-blue-50/30'
                     : '';
-                  dayGridBgHtml += `<div class="flex-1 h-full border-r border-slate-100 last:border-r-0 ${cellBg}" style="min-width:${dayColMinWidth}px"></div>`;
-                }
-
-                let barsHtml = '';
-                lanes.forEach((laneItems, laneIdx) => {
-                  laneItems.forEach(({ ev, startDay, endDay }) => {
-                    const leftPct = ((startDay - 1) / daysInMonth) * 100;
-                    const widthPct = ((endDay - startDay + 1) / daysInMonth) * 100;
-                    const topPx = 6 + laneIdx * 26;
-                    const encoded = encodeURIComponent(JSON.stringify(ev));
-                    const titleText = `[${ev.statusLabel}] ${ev.borrower} (${formatDateTimeDisplay(ev.startDate)} 〜 ${formatDateTimeDisplay(ev.dueDate)})`;
-
-                    barsHtml += `
-                      <button type="button"
-                        onclick="openCalendarEventDetailModal('${escapeJsAttr(encoded)}')"
-                        title="${escapeHtml(titleText)}"
-                        style="left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);top:${topPx}px;height:22px;"
-                        class="absolute rounded-md border px-1.5 text-[10px] font-extrabold truncate text-left shadow-xs hover:opacity-90 transition cursor-pointer ${ev.barClass}">
-                        ${escapeHtml(ev.borrower)}（${escapeHtml(ev.statusLabel)}）
-                      </button>
-                    `;
-                  });
-                });
+                  return `<td class="min-w-[34px] h-11 border-l border-slate-100 ${cellBg}"></td>`;
+                }).join('');
 
                 return `
-                  <div class="flex border-b border-slate-200 last:border-b-0 bg-white hover:bg-slate-50/40" style="min-height:${rowHeightPx}px">
-                    <div class="w-40 sm:w-56 shrink-0 sticky left-0 z-10 bg-white border-r border-slate-200 px-2.5 sm:px-3 py-2 flex flex-col justify-center">
-                      <div class="flex items-center gap-1.5">
-                        <span class="font-mono text-[11px] font-black text-indigo-700">${escapeHtml(eq.id)}</span>
-                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-500 truncate">${escapeHtml(eq.category)}</span>
+                  <tr class="border-t border-slate-200 hover:bg-slate-50/60">
+                    <th class="sticky left-0 z-20 bg-white border-r border-slate-200 px-2.5 sm:px-3 py-2 text-left min-w-[140px] max-w-[165px] sm:min-w-[215px] sm:max-w-[240px] align-middle">
+                      <div class="flex flex-wrap items-center gap-1">
+                        ${
+                          isBulk
+                            ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold">数量管理(保有${eq.totalQuantity})</span>`
+                            : `<span class="font-mono text-[11px] font-black text-indigo-700">${escapeHtml(eq.id)}</span>`
+                        }
+                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHtml(eq.category)}</span>
                       </div>
                       <div class="text-xs font-extrabold text-slate-900 truncate mt-0.5">${escapeHtml(eq.name)}</div>
                       ${eq.model ? `<div class="text-[10px] text-slate-500 truncate">${escapeHtml(eq.model)}</div>` : ''}
-                    </div>
-                    <div class="relative flex-1 flex" style="min-width:${timelineMinWidth}px;height:${rowHeightPx}px">
-                      ${dayGridBgHtml}
-                      ${barsHtml}
-                    </div>
-                  </div>
+                    </th>
+                    <td colspan="${daysInMonth}" class="p-0 relative align-middle">
+                      <table class="w-full border-collapse table-fixed">
+                        <tbody>
+                          <tr>${dayCells}</tr>
+                        </tbody>
+                      </table>
+                      <div class="absolute inset-0 pointer-events-none">
+                        <div class="relative w-full h-full pointer-events-auto">
+                          ${eventBarsHtml}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
                 `;
               })
               .join('');
 
-      const yearOptions = [year - 1, year, year + 1]
-        .map((y) => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}年</option>`)
-        .join('');
-      const monthOptions = Array.from({ length: 12 }, (_, m) => {
-        return `<option value="${m}" ${m === month ? 'selected' : ''}>${m + 1}月</option>`;
-      }).join('');
-
       container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3 shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="changeCalendarMonth(-1)"
-                class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">◀ 前月</button>
-              <select onchange="jumpCalendarToYearMonth(this.value, ${month})"
-                class="h-10 sm:h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold bg-white">
-                ${yearOptions}
-              </select>
-              <select onchange="jumpCalendarToYearMonth(${year}, this.value)"
-                class="h-10 sm:h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-extrabold bg-white">
-                ${monthOptions}
-              </select>
-              <button type="button" onclick="changeCalendarMonth(1)"
-                class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">翌月 ▶</button>
-              <button type="button" onclick="resetCalendarToCurrentMonth()"
-                class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700">今月</button>
-              <button type="button" onclick="syncCalendarWithSheet(false)"
-                class="px-3 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">
-                ↻ シートと同期
-              </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="shiftCalendarMonth(-1)"
+                class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">◀ 前月</button>
+              <span class="text-base sm:text-lg font-black text-slate-900 px-1">${year}年 ${month + 1}月</span>
+              <button type="button" onclick="shiftCalendarMonth(1)"
+                class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700">翌月 ▶</button>
+              <button type="button" onclick="resetCalendarToThisMonth()"
+                class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700">今月</button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <label class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-extrabold text-slate-700 select-none">
-                <input type="checkbox" ${state.calendarOnlyWithEvents ? 'checked' : ''}
-                  onchange="state.calendarOnlyWithEvents=this.checked;renderCalendarView()"
-                  class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
-                <span>情報がある機材のみ</span>
-              </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleCalendarOnlyWithEvents()"
+                class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                  state.calendarOnlyWithEvents
+                    ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }">
+                ${
+                  state.calendarOnlyWithEvents
+                    ? `予定あり機材のみ表示中（非表示: ${hiddenCount}件）`
+                    : 'すべての機材を表示中'
+                }
+              </button>
               <select onchange="state.calendarCategory=this.value;renderCalendarView()"
-                class="h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                class="h-10 sm:h-9 px-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
                 ${catOptions}
               </select>
               <input type="text" id="calendarSearchInput" value="${escapeHtml(state.calendarSearch)}"
                 oninput="state.calendarSearch=this.value;handleSearchInputWithIme('calendarSearchInput', () => renderWithFocusPreserved(renderCalendarView))"
-                placeholder="管理番号・機材名で絞り込み..."
-                class="flex-1 sm:w-52 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                placeholder="機材名・管理番号で検索..."
+                class="w-full sm:w-44 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs" />
+              <button type="button" onclick="syncCalendarWithSheet(false)"
+                class="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">
+                ↻ シート同期
+              </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-600 pt-1 border-t border-slate-100">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>貸出中</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-500 inline-block"></span>承認済(出庫待ち)</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-500 inline-block"></span>予約中</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>仮登録(承認待ち)</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span>延滞中</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-400 inline-block"></span>返却済</span>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-extrabold">
-              表示機材: ${eqList.length} 件
-            </span>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600 pt-1 border-t border-slate-100">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span>貸出中</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-600 inline-block"></span>承認済・出庫待ち</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-500 inline-block"></span>予約中</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span>仮登録（承認待ち）</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span>延滞中</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-400 inline-block"></span>返却済</span>
           </div>
-        </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          <div class="sm:hidden px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 flex items-center justify-between">
-            <span>※ 予定バーをタップで詳細</span>
-            <span>← 日付を横スクロール →</span>
+          <div class="sm:hidden text-[11px] font-bold text-slate-500 text-right">
+            ← カレンダー表は横にスクロールできます →
           </div>
-          <div class="overflow-x-auto custom-scroll">
-            <div style="min-width:${timelineMinWidth + 160}px">
-              <div class="flex border-b border-slate-200 bg-slate-50 sticky top-0 z-20">
-                <div class="w-40 sm:w-56 shrink-0 sticky left-0 z-20 bg-slate-100 border-r border-slate-200 px-2.5 sm:px-3 py-2 text-xs font-extrabold text-slate-700 flex items-center">
-                  管理番号 / 機材名
-                </div>
-                <div class="flex-1 flex" style="min-width:${timelineMinWidth}px">
-                  ${dayHeadersHtml}
-                </div>
-              </div>
-              <div>${rowsHtml}</div>
-            </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-x-auto custom-scroll">
+            <table class="w-full border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50">
+                  <th class="sticky left-0 z-20 bg-slate-50 border-r border-slate-200 px-2.5 sm:px-3 py-2 text-left text-xs font-extrabold text-slate-700 min-w-[140px] sm:min-w-[215px]">
+                    機材・管理方式（表示: ${visibleRows.length}件）
+                  </th>
+                  ${dayHeaders}
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
     }
 
     // =========================================================================
-    // 15. 職員タブ6: 返却履歴（同一日時・貸出人集約表示＆選択削除）
+    // 15. 職員タブ6: 返却履歴
     // =========================================================================
     function toggleHistoryGroup(groupKey) {
       state.historyExpandedGroups[groupKey] = !state.historyExpandedGroups[groupKey];
       renderHistoryView();
     }
 
-    function toggleHistoryGroupSelect(groupKey, checked) {
-      const targetItems = state.rentals.filter((r) => {
-        if (r.status !== 'returned') return false;
-        const k = `${normalizeText(r.borrower)}||${formatDateTimeDisplay(r.startDate)}||${formatDateTimeDisplay(r.dueDate)}||${formatDateTimeDisplay(r.returnedDate)}`;
-        return k === groupKey;
-      });
-      targetItems.forEach((item) => {
+    function toggleHistorySelectOne(syncId, checked) {
+      if (checked) {
+        state.historySelectedIds[syncId] = true;
+      } else {
+        delete state.historySelectedIds[syncId];
+      }
+      renderHistoryView();
+    }
+
+    function toggleHistorySelectGroup(groupKey, checked) {
+      const groups = groupReturnedRentals(state.rentals);
+      const grp = groups.find((g) => g.key === groupKey);
+      if (!grp) return;
+      grp.items.forEach((item) => {
         if (checked) {
           state.historySelectedIds[item.syncId] = true;
         } else {
@@ -4839,87 +5027,53 @@
       renderHistoryView();
     }
 
-    function toggleHistoryItemSelect(syncId, checked) {
-      if (checked) {
-        state.historySelectedIds[syncId] = true;
-      } else {
-        delete state.historySelectedIds[syncId];
-      }
-      renderHistoryView();
-    }
-
-    function toggleSelectAllFilteredHistory(checked, filteredIds) {
-      filteredIds.forEach((id) => {
-        if (checked) {
-          state.historySelectedIds[id] = true;
-        } else {
-          delete state.historySelectedIds[id];
-        }
-      });
-      renderHistoryView();
-    }
-
-    function deleteHistoryGroup(groupKey) {
-      const targetItems = state.rentals.filter((r) => {
+    function toggleHistorySelectAll(checked) {
+      const q = normalizeText(state.historySearch).toLowerCase();
+      const returnedList = state.rentals.filter((r) => {
         if (r.status !== 'returned') return false;
-        const k = `${normalizeText(r.borrower)}||${formatDateTimeDisplay(r.startDate)}||${formatDateTimeDisplay(r.dueDate)}||${formatDateTimeDisplay(r.returnedDate)}`;
-        return k === groupKey;
+        if (!q) return true;
+        return (
+          r.equipmentId.toLowerCase().includes(q) ||
+          r.equipmentName.toLowerCase().includes(q) ||
+          r.borrower.toLowerCase().includes(q) ||
+          r.note.toLowerCase().includes(q)
+        );
       });
-      if (targetItems.length === 0) return;
-
-      openCustomModal({
-        title: '返却履歴の削除',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700">このグループ（<strong>${escapeHtml(targetItems[0].borrower)}</strong> ／ 計 <strong>${targetItems.length} 件</strong>）の返却履歴を削除しますか？<br/><span class="text-xs text-slate-500">※ スプレッドシートからも差分削除されます。</span></p>`,
-        buttons: [
-          { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
-          {
-            label: '削除する',
-            className: 'bg-rose-600 hover:bg-rose-700 text-white',
-            onClick: () => {
-              const delIds = new Set(targetItems.map((x) => x.syncId));
-              state.rentals = state.rentals.filter((x) => !delIds.has(x.syncId));
-              delIds.forEach((id) => {
-                delete state.historySelectedIds[id];
-                trackDiff('rental', 'delete', id);
-              });
-              scheduleDiffPush();
-              closeCustomModal();
-              renderStaffView();
-              showToast(`${delIds.size}件の返却履歴を削除しました`, 'info');
-            },
-          },
-        ],
-      });
+      if (checked) {
+        returnedList.forEach((r) => {
+          state.historySelectedIds[r.syncId] = true;
+        });
+      } else {
+        returnedList.forEach((r) => {
+          delete state.historySelectedIds[r.syncId];
+        });
+      }
+      renderHistoryView();
     }
 
-    function deleteSelectedHistoryRecords() {
-      const selectedIds = Object.keys(state.historySelectedIds).filter((id) =>
-        state.rentals.some((r) => r.syncId === id && r.status === 'returned')
-      );
-      if (selectedIds.length === 0) {
-        showToast('削除する履歴を選択してください', 'warning');
-        return;
-      }
+    function deleteHistoryRecords(syncIds) {
+      const validIds = syncIds.filter((id) => state.rentals.some((r) => r.syncId === id && r.status === 'returned'));
+      if (validIds.length === 0) return;
 
       openCustomModal({
-        title: '選択した返却履歴の一括削除',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700">選択中の <strong>${selectedIds.length} 件</strong> の返却履歴を削除しますか？<br/><span class="text-xs text-slate-500">※ スプレッドシートからも差分削除されます。</span></p>`,
+        title: '返却履歴の削除確認',
+        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700">選択した <strong>${validIds.length} 件</strong> の返却履歴を完全に削除しますか？（スプレッドシートからも削除されます）</p>`,
         buttons: [
           { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
           {
-            label: `${selectedIds.length}件を削除する`,
+            label: `${validIds.length}件を削除する`,
             className: 'bg-rose-600 hover:bg-rose-700 text-white',
             onClick: () => {
-              const delSet = new Set(selectedIds);
-              state.rentals = state.rentals.filter((r) => !delSet.has(r.syncId));
-              selectedIds.forEach((id) => {
+              const idSet = new Set(validIds);
+              state.rentals = state.rentals.filter((r) => !idSet.has(r.syncId));
+              validIds.forEach((id) => {
                 delete state.historySelectedIds[id];
                 trackDiff('rental', 'delete', id);
               });
               scheduleDiffPush();
               closeCustomModal();
               renderStaffView();
-              showToast(`${selectedIds.length}件の返却履歴を削除しました`, 'info');
+              showToast(`${validIds.length}件の返却履歴を削除しました`, 'info');
             },
           },
         ],
@@ -4942,22 +5096,20 @@
           );
         })
         .sort((a, b) => {
-          const da = parseDateTime(a.returnedDate || a.dueDate);
-          const db = parseDateTime(b.returnedDate || b.dueDate);
+          const da = parseDateTime(a.returnedDate);
+          const db = parseDateTime(b.returnedDate);
           return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
         });
 
       const historyGroups = groupReturnedRentals(returnedList);
-      const filteredIds = returnedList.map((r) => r.syncId);
-      const selectedCount = Object.keys(state.historySelectedIds).filter((id) =>
-        state.rentals.some((r) => r.syncId === id && r.status === 'returned')
-      ).length;
-      const allFilteredChecked =
-        filteredIds.length > 0 && filteredIds.every((id) => Boolean(state.historySelectedIds[id]));
+      const selectedIds = Object.keys(state.historySelectedIds).filter((id) =>
+        returnedList.some((r) => r.syncId === id)
+      );
+      const allSelected = returnedList.length > 0 && selectedIds.length === returnedList.length;
 
-      const tableHtml =
+      const rowsHtml =
         historyGroups.length === 0
-          ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">返却済の履歴データはありません</div>`
+          ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">返却履歴はありません</div>`
           : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
               <div class="sm:hidden px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 flex items-center justify-between">
                 <span>※ 行タップで機材詳細を開閉</span>
@@ -4967,15 +5119,15 @@
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
-                      <th class="py-3 px-3 w-10">
-                        <input type="checkbox" ${allFilteredChecked ? 'checked' : ''}
-                          onchange='toggleSelectAllFilteredHistory(this.checked, ${JSON.stringify(filteredIds)})'
+                      <th class="py-3 px-3.5 w-10">
+                        <input type="checkbox" ${allSelected ? 'checked' : ''}
+                          onchange="toggleHistorySelectAll(this.checked)"
                           class="w-4 h-4 rounded text-indigo-600" />
                       </th>
-                      <th class="py-3 px-3.5">管理番号</th>
+                      <th class="py-3 px-3.5">管理番号 / 機材概要</th>
                       <th class="py-3 px-3.5">数量</th>
                       <th class="py-3 px-3.5">貸出人</th>
-                      <th class="py-3 px-3.5">貸出期間</th>
+                      <th class="py-3 px-3.5">貸出開始〜予定日時</th>
                       <th class="py-3 px-3.5">実返却日時</th>
                       <th class="py-3 px-3.5 text-right">操作</th>
                     </tr>
@@ -4987,30 +5139,37 @@
                         const isMulti = grp.items.length > 1;
                         const isExpanded = Boolean(state.historyExpandedGroups[grp.key]);
                         const totalQty = grp.items.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
-                        const allGroupChecked = grp.items.every((item) => Boolean(state.historySelectedIds[item.syncId]));
+                        const groupIds = grp.items.map((item) => item.syncId);
+                        const groupAllChecked = grp.items.every((item) => Boolean(state.historySelectedIds[item.syncId]));
+
+                        const isFirstBulk = isBulkManagedId(first.equipmentId);
+                        const firstIdBadge = isFirstBulk
+                          ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-[11px]">数量管理</span>`
+                          : `<span class="font-mono font-black text-indigo-700">${escapeHtml(first.equipmentId)}</span>`;
 
                         const summaryRow = `
                           <tr onclick="handleInteractiveContainerClick(event, () => toggleHistoryGroup('${escapeJsAttr(grp.key)}'))"
                             class="hover:bg-slate-50 cursor-pointer select-none transition ${
-                              allGroupChecked ? 'bg-rose-50/40' : isExpanded ? 'bg-slate-50/80' : ''
+                              isExpanded ? 'bg-slate-50/80' : ''
                             }">
-                            <td class="py-3 px-3" data-no-toggle="true" onclick="event.stopPropagation()">
-                              <input type="checkbox" ${allGroupChecked ? 'checked' : ''}
-                                onchange="toggleHistoryGroupSelect('${escapeJsAttr(grp.key)}', this.checked)"
+                            <td class="py-3 px-3.5" data-no-toggle="true" onclick="event.stopPropagation()">
+                              <input type="checkbox" ${groupAllChecked ? 'checked' : ''}
+                                onchange="toggleHistorySelectGroup('${escapeJsAttr(grp.key)}', this.checked)"
                                 class="w-4 h-4 rounded text-indigo-600" />
                             </td>
                             <td class="py-3 px-3.5 whitespace-nowrap">
                               <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-black text-slate-500">${isExpanded ? '▼' : '▶'}</span>
-                                <span class="font-mono font-black text-slate-700">${escapeHtml(first.equipmentId)}</span>
+                                <span class="text-[10px] font-black text-indigo-600">${isExpanded ? '▼' : '▶'}</span>
+                                ${firstIdBadge}
+                                <span class="font-bold text-slate-800">${escapeHtml(first.equipmentName)}</span>
                                 ${
                                   isMulti
-                                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-200 text-slate-700">他${grp.items.length - 1}件</span>`
+                                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-100 text-indigo-800">他${grp.items.length - 1}種</span>`
                                     : ''
                                 }
                               </div>
                             </td>
-                            <td class="py-3 px-3.5 font-extrabold text-slate-700">${isMulti ? `計 ${totalQty}` : first.quantity}</td>
+                            <td class="py-3 px-3.5 font-extrabold text-slate-800">${isMulti ? `計 ${totalQty}` : first.quantity}</td>
                             <td class="py-3 px-3.5 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(grp.borrower)}</td>
                             <td class="py-3 px-3.5 whitespace-nowrap text-slate-500">
                               ${escapeHtml(formatDateTimeDisplay(grp.startDate))} 〜 ${escapeHtml(formatDateTimeDisplay(grp.dueDate))}
@@ -5023,58 +5182,51 @@
                                 class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600">
                                 ${isExpanded ? '閉じる' : '詳細'}
                               </button>
-                              ${
-                                isMulti
-                                  ? `<button type="button" onclick="deleteHistoryGroup('${escapeJsAttr(grp.key)}')"
-                                      class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
-                                      一括削除
-                                    </button>`
-                                  : `<button type="button" onclick="deleteSingleRentalRecord('${escapeJsAttr(first.syncId)}')"
-                                      class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
-                                      削除
-                                    </button>`
-                              }
+                              <button type="button" onclick='deleteHistoryRecords(${JSON.stringify(groupIds)})'
+                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                ${isMulti ? '一括削除' : '削除'}
+                              </button>
                             </td>
                           </tr>
                         `;
 
-                        if (!isExpanded) return summaryRow;
+                        const detailRow = isExpanded
+                          ? `<tr class="bg-slate-50/90">
+                              <td colspan="7" class="px-4 py-3">
+                                <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                                  <div class="text-[11px] font-extrabold text-slate-700">返却済機材・数量一覧（計 ${grp.items.length} 項目 / 合計数量 ${totalQty}）</div>
+                                  <div class="divide-y divide-slate-100">
+                                    ${grp.items
+                                      .map((r) => {
+                                        const isBulkItem = isBulkManagedId(r.equipmentId);
+                                        return `
+                                          <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                            <div>
+                                              ${
+                                                isBulkItem
+                                                  ? `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-extrabold text-[11px] mr-1.5">数量管理</span>`
+                                                  : `<span class="font-mono font-black text-indigo-700 mr-2">${escapeHtml(r.equipmentId)}</span>`
+                                              }
+                                              <span class="font-extrabold text-slate-900">${escapeHtml(r.equipmentName)}</span>
+                                              ${r.equipmentModel ? `<span class="text-slate-500 ml-1">(${escapeHtml(r.equipmentModel)})</span>` : ''}
+                                              <span class="ml-2 px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-700">数量: ${r.quantity}</span>
+                                              ${r.note ? `<div class="text-[11px] text-slate-500 mt-0.5">目的・備考: ${escapeHtml(r.note)}</div>` : ''}
+                                            </div>
+                                            <button type="button" onclick="deleteHistoryRecords(['${escapeJsAttr(r.syncId)}'])"
+                                              class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                              この機材のみ削除
+                                            </button>
+                                          </div>
+                                        `;
+                                      })
+                                      .join('')}
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>`
+                          : '';
 
-                        const detailRows = grp.items
-                          .map((item, idx) => {
-                            const checked = Boolean(state.historySelectedIds[item.syncId]);
-                            return `
-                              <tr class="bg-slate-50/90 hover:bg-slate-100/70 ${checked ? 'bg-rose-50/50' : ''}">
-                                <td class="py-2.5 px-3 border-l-4 border-slate-400">
-                                  <input type="checkbox" ${checked ? 'checked' : ''}
-                                    onchange="toggleHistoryItemSelect('${escapeJsAttr(item.syncId)}', this.checked)"
-                                    class="w-4 h-4 rounded text-indigo-600" />
-                                </td>
-                                <td class="py-2.5 pl-4 pr-3.5 whitespace-nowrap">
-                                  <span class="text-[10px] text-slate-400 mr-1">#${idx + 1}</span>
-                                  <span class="font-mono font-black text-slate-700">${escapeHtml(item.equipmentId)}</span>
-                                </td>
-                                <td class="py-2.5 px-3.5 font-bold text-slate-700">${item.quantity}</td>
-                                <td colspan="2" class="py-2.5 px-3.5">
-                                  <span class="font-extrabold text-slate-800">${escapeHtml(item.equipmentName)}</span>
-                                  ${item.equipmentModel ? `<span class="text-[11px] text-slate-500 ml-1.5">(${escapeHtml(item.equipmentModel)})</span>` : ''}
-                                  ${item.note ? `<span class="text-[11px] text-slate-400 ml-2">※${escapeHtml(item.note)}</span>` : ''}
-                                </td>
-                                <td class="py-2.5 px-3.5 whitespace-nowrap text-[11px] text-emerald-700 font-bold">
-                                  ${escapeHtml(formatDateTimeDisplay(item.returnedDate))}
-                                </td>
-                                <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
-                                  <button type="button" onclick="deleteSingleRentalRecord('${escapeJsAttr(item.syncId)}')"
-                                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
-                                    削除
-                                  </button>
-                                </td>
-                              </tr>
-                            `;
-                          })
-                          .join('');
-
-                        return summaryRow + detailRows;
+                        return summaryRow + detailRow;
                       })
                       .join('')}
                   </tbody>
@@ -5085,53 +5237,212 @@
       container.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" ${selectedCount > 0 ? '' : 'disabled'}
-              onclick="deleteSelectedHistoryRecords()"
-              class="px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-extrabold transition ${
-                selectedCount > 0
-                  ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-              }">
-              選択した履歴を削除（${selectedCount}件）
-            </button>
+            <span class="text-xs font-extrabold text-slate-700">返却済案件: ${historyGroups.length} 件（明細 ${returnedList.length} 点）</span>
+            ${
+              selectedIds.length > 0
+                ? `<button type="button" onclick='deleteHistoryRecords(${JSON.stringify(selectedIds)})'
+                    class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+                    選択した ${selectedIds.length} 点の履歴を削除
+                  </button>`
+                : ''
+            }
           </div>
           <input type="text" id="historySearchInput" value="${escapeHtml(state.historySearch)}"
             oninput="state.historySearch=this.value;handleSearchInputWithIme('historySearchInput', () => renderWithFocusPreserved(renderHistoryView))"
             placeholder="管理番号・機材名・貸出人で検索..."
             class="w-full sm:w-64 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        ${tableHtml}
+        ${rowsHtml}
       `;
     }
 
     // =========================================================================
-    // 16. 職員タブ7: 機材マスタ管理（追加・編集・削除・並び替え）
+    // 16. 職員タブ7: 機材マスタ（数量管理ダッシュボード＆在庫状況一覧）
     // =========================================================================
-    function openEquipmentModal(eqKey = '') {
-      const titleEl = document.getElementById('eqModalTitle');
-      document.getElementById('eqEditOriginalKey').value = eqKey || '';
+    function renderMasterView() {
+      const container = document.getElementById('staffTabContent');
+      const q = normalizeText(state.masterSearch).toLowerCase();
+      const categories = ['ALL', ...getAllCategories()];
 
-      if (eqKey) {
-        const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
-        if (!eq) return;
-        titleEl.textContent = '機材マスタの編集';
-        document.getElementById('eqInputId').value = eq.id === BULK_ID_LABEL ? '' : eq.id;
-        document.getElementById('eqInputName').value = eq.name;
-        document.getElementById('eqInputModel').value = eq.model;
-        document.getElementById('eqInputCategory').value = eq.category;
-        document.getElementById('eqInputQty').value = eq.totalQuantity;
-        document.getElementById('eqInputStatus').value = eq.status;
-        document.getElementById('eqInputNote').value = eq.note;
-      } else {
-        titleEl.textContent = '新規機材の登録';
-        document.getElementById('eqInputId').value = '';
-        document.getElementById('eqInputName').value = '';
-        document.getElementById('eqInputModel').value = '';
-        document.getElementById('eqInputCategory').value = 'カメラ';
-        document.getElementById('eqInputQty').value = '1';
-        document.getElementById('eqInputStatus').value = '利用可能';
-        document.getElementById('eqInputNote').value = '';
-      }
+      // 全体の数量集計
+      let totalOwnedAll = 0;
+      let totalActiveAll = 0;
+      let totalAvailAll = 0;
+      let totalMaintAll = 0;
+
+      state.equipments.forEach((eq) => {
+        const owned = Math.max(1, Number(eq.totalQuantity || 1));
+        totalOwnedAll += owned;
+        if (eq.status !== '利用可能') {
+          totalMaintAll += owned;
+        } else {
+          const activeQty = getCurrentActiveQuantityForEquipment(eq);
+          totalActiveAll += activeQty;
+          totalAvailAll += Math.max(0, owned - activeQty);
+        }
+      });
+
+      const catChips = categories
+        .map(
+          (c) => `
+            <button type="button" onclick="state.masterCategory='${escapeJsAttr(c)}';renderMasterView()"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                state.masterCategory === c
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+              }">
+              ${c === 'ALL' ? 'すべて' : escapeHtml(c)}
+            </button>
+          `
+        )
+        .join('');
+
+      const list = getSortedEquipments().filter(({ eq }) => {
+        if (state.masterCategory !== 'ALL' && eq.category !== state.masterCategory) return false;
+        if (!q) return true;
+        return (
+          eq.id.toLowerCase().includes(q) ||
+          eq.name.toLowerCase().includes(q) ||
+          eq.model.toLowerCase().includes(q) ||
+          eq.category.toLowerCase().includes(q)
+        );
+      });
+
+      const rowsHtml =
+        list.length === 0
+          ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">登録されている機材がありません。「＋ 新規機材を登録」から追加してください</div>`
+          : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="sm:hidden px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 text-right">
+                ← 表は横にスクロールできます →
+              </div>
+              <div class="overflow-x-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
+                      <th class="py-3 px-3.5">管理方式 / 番号</th>
+                      <th class="py-3 px-3.5">機材名</th>
+                      <th class="py-3 px-3.5">型番</th>
+                      <th class="py-3 px-3.5">カテゴリ</th>
+                      <th class="py-3 px-3.5">保有数量</th>
+                      <th class="py-3 px-3.5">貸出・予約中</th>
+                      <th class="py-3 px-3.5">利用可能残数</th>
+                      <th class="py-3 px-3.5">ステータス</th>
+                      <th class="py-3 px-3.5">備考・付属品</th>
+                      <th class="py-3 px-3.5 text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${list
+                      .map(({ eq, key }) => {
+                        const isBulk = isBulkManagedId(eq.id);
+                        const owned = Math.max(1, Number(eq.totalQuantity || 1));
+                        const activeQty = getCurrentActiveQuantityForEquipment(eq);
+                        const availQty = eq.status === '利用可能' ? Math.max(0, owned - activeQty) : 0;
+
+                        const stCls =
+                          eq.status === '利用可能'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : eq.status === 'メンテナンス中'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-rose-100 text-rose-800';
+                        return `
+                          <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-3.5 whitespace-nowrap">
+                              ${
+                                isBulk
+                                  ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-extrabold text-[11px]">数量管理（番号なし）</span>`
+                                  : `<span class="font-mono font-black text-indigo-700">${escapeHtml(eq.id)}</span>`
+                              }
+                            </td>
+                            <td class="py-3 px-3.5 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(eq.name)}</td>
+                            <td class="py-3 px-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(eq.model || '-')}</td>
+                            <td class="py-3 px-3.5 whitespace-nowrap">
+                              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">${escapeHtml(eq.category)}</span>
+                            </td>
+                            <td class="py-3 px-3.5 font-extrabold text-slate-800 whitespace-nowrap">${owned}</td>
+                            <td class="py-3 px-3.5 font-extrabold whitespace-nowrap ${
+                              activeQty > 0 ? 'text-indigo-700' : 'text-slate-400'
+                            }">${activeQty}</td>
+                            <td class="py-3 px-3.5 font-black whitespace-nowrap ${
+                              availQty > 0 ? 'text-emerald-600' : 'text-rose-600'
+                            }">${availQty}</td>
+                            <td class="py-3 px-3.5 whitespace-nowrap">
+                              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${stCls}">${escapeHtml(eq.status)}</span>
+                            </td>
+                            <td class="py-3 px-3.5 text-slate-500 max-w-xs truncate">${escapeHtml(eq.note || '-')}</td>
+                            <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1">
+                              <button type="button" onclick="openEquipmentModal('${escapeJsAttr(key)}')"
+                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+                                編集
+                              </button>
+                              <button type="button" onclick="deleteEquipmentMasterItem('${escapeJsAttr(key)}')"
+                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">
+                                削除
+                              </button>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+
+      container.innerHTML = `
+        <!-- 数量による機材状況サマリー -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-500">総保有数量</div>
+            <div class="text-xl font-black text-slate-900 mt-0.5">${totalOwnedAll}<span class="text-xs font-bold ml-1">点</span></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-emerald-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-emerald-700">現在利用可能数量</div>
+            <div class="text-xl font-black text-emerald-700 mt-0.5">${totalAvailAll}<span class="text-xs font-bold ml-1">点</span></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-indigo-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-indigo-700">貸出・予約中数量</div>
+            <div class="text-xl font-black text-indigo-700 mt-0.5">${totalActiveAll}<span class="text-xs font-bold ml-1">点</span></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-amber-200 p-3.5 shadow-sm">
+            <div class="text-[11px] font-bold text-amber-700">メンテ・故障停止数量</div>
+            <div class="text-xl font-black text-amber-700 mt-0.5">${totalMaintAll}<span class="text-xs font-bold ml-1">点</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">${catChips}</div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input type="text" id="masterSearchInput" value="${escapeHtml(state.masterSearch)}"
+                oninput="state.masterSearch=this.value;handleSearchInputWithIme('masterSearchInput', () => renderWithFocusPreserved(renderMasterView))"
+                placeholder="管理番号・機材名・型番で検索..."
+                class="flex-1 sm:w-56 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" onclick="openEquipmentModal('')"
+                class="min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shrink-0">
+                ＋ 新規機材を登録
+              </button>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500">
+            ※ 管理番号（機材ナンバー）を空欄にして登録すると<strong>「数量管理（番号なし）」</strong>となり、仮登録の承認時に番号を振らず数量のみで貸出管理できます。
+          </div>
+        </div>
+        ${rowsHtml}
+      `;
+    }
+
+    function openEquipmentModal(eqKey = '') {
+      const existing = eqKey ? state.equipments.find((e) => getEquipmentKey(e) === eqKey) : null;
+      document.getElementById('eqModalTitle').textContent = existing ? '機材の編集' : '新規機材の登録';
+      document.getElementById('eqEditOriginalKey').value = existing ? getEquipmentKey(existing) : '';
+      document.getElementById('eqInputId').value = existing && !isBulkManagedId(existing.id) ? existing.id : '';
+      document.getElementById('eqInputName').value = existing ? existing.name : '';
+      document.getElementById('eqInputModel').value = existing ? existing.model : '';
+      document.getElementById('eqInputCategory').value = existing ? existing.category : '';
+      document.getElementById('eqInputQty').value = existing ? existing.totalQuantity : 1;
+      document.getElementById('eqInputStatus').value = existing ? existing.status : '利用可能';
+      document.getElementById('eqInputNote').value = existing ? existing.note : '';
       document.getElementById('equipmentModal').classList.remove('hidden');
       updateBodyScrollLock();
     }
@@ -5142,50 +5453,54 @@
     }
 
     function saveEquipmentMasterItem() {
-      const origKey = normalizeText(document.getElementById('eqEditOriginalKey').value);
-      const id = normalizeText(document.getElementById('eqInputId').value) || BULK_ID_LABEL;
+      const origKey = document.getElementById('eqEditOriginalKey').value;
       const name = normalizeText(document.getElementById('eqInputName').value);
-      const model = normalizeText(document.getElementById('eqInputModel').value);
-      const category = normalizeText(document.getElementById('eqInputCategory').value) || 'その他';
-      const totalQuantity = Math.max(1, Number(document.getElementById('eqInputQty').value || 1));
-      const status = normalizeText(document.getElementById('eqInputStatus').value) || '利用可能';
-      const note = normalizeText(document.getElementById('eqInputNote').value);
-
       if (!name) {
         showToast('機材名を入力してください', 'error');
         return;
       }
 
-      const maxOrder = state.equipments.reduce((m, e) => Math.max(m, Number(e.sortOrder || 0)), 0);
-      let sortOrder = maxOrder + 10;
-
-      if (origKey) {
-        const oldEq = state.equipments.find((e) => getEquipmentKey(e) === origKey);
-        if (oldEq) sortOrder = oldEq.sortOrder;
-      }
+      const rawId = normalizeText(document.getElementById('eqInputId').value);
+      const id = isBulkManagedId(rawId) ? BULK_ID_LABEL : rawId;
+      const model = normalizeText(document.getElementById('eqInputModel').value);
+      const category = normalizeText(document.getElementById('eqInputCategory').value) || 'その他';
+      const totalQuantity = Math.max(1, Number(document.getElementById('eqInputQty').value || 1));
+      const status = document.getElementById('eqInputStatus').value || '利用可能';
+      const note = normalizeText(document.getElementById('eqInputNote').value);
 
       const newRec = normalizeEquipmentRecord(
-        { id, name, model, category, totalQuantity, status, note, sortOrder },
-        sortOrder
+        {
+          id,
+          name,
+          model,
+          category,
+          totalQuantity,
+          status,
+          note,
+          sortOrder: (state.equipments.length + 1) * 10,
+        },
+        (state.equipments.length + 1) * 10
       );
+
       const newKey = getEquipmentKey(newRec);
 
-      const dup = state.equipments.find((e) => getEquipmentKey(e) === newKey && getEquipmentKey(e) !== origKey);
-      if (dup) {
-        showToast('同じ「機材名・型番・管理番号」の組み合わせが既に登録されています', 'error');
-        return;
-      }
-
-      if (origKey && origKey !== newKey) {
-        state.equipments = state.equipments.filter((e) => getEquipmentKey(e) !== origKey);
-        trackDiff('equipment', 'delete', origKey);
-      }
-
-      const idx = state.equipments.findIndex((e) => getEquipmentKey(e) === newKey);
-      if (idx >= 0) {
-        state.equipments[idx] = newRec;
+      if (origKey) {
+        const idx = state.equipments.findIndex((e) => getEquipmentKey(e) === origKey);
+        if (idx >= 0) {
+          newRec.sortOrder = state.equipments[idx].sortOrder;
+          state.equipments[idx] = newRec;
+          if (origKey !== newKey) {
+            trackDiff('equipment', 'delete', origKey);
+          }
+        }
       } else {
-        state.equipments.push(newRec);
+        const dupIdx = state.equipments.findIndex((e) => getEquipmentKey(e) === newKey);
+        if (dupIdx >= 0) {
+          newRec.sortOrder = state.equipments[dupIdx].sortOrder;
+          state.equipments[dupIdx] = newRec;
+        } else {
+          state.equipments.push(newRec);
+        }
       }
 
       trackDiff('equipment', 'upsert', newRec);
@@ -5196,16 +5511,16 @@
     }
 
     function deleteEquipmentMasterItem(eqKey) {
-      const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
-      if (!eq) return;
+      const target = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
+      if (!target) return;
       openCustomModal({
-        title: '機材マスタの削除',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>${escapeHtml(eq.id)} ${escapeHtml(eq.name)}</strong> を機材マスタから削除しますか？</p>`,
+        title: '機材の削除確認',
+        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700">機材マスタから <strong>${escapeHtml(target.id)} ${escapeHtml(target.name)}</strong>（保有数量: ${target.totalQuantity}）を削除しますか？</p>`,
         buttons: [
           { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
           {
             label: '削除する',
-            className: 'bg-rose-600 hover:bg-rose-700 text-white',
+            className: 'bg-rose-600 text-white',
             onClick: () => {
               state.equipments = state.equipments.filter((e) => getEquipmentKey(e) !== eqKey);
               trackDiff('equipment', 'delete', eqKey);
@@ -5219,154 +5534,21 @@
       });
     }
 
-    function moveEquipmentOrder(eqKey, dir) {
-      const sorted = getSortedEquipments();
-      const idx = sorted.findIndex((x) => x.key === eqKey);
-      const swapIdx = idx + dir;
-      if (idx < 0 || swapIdx < 0 || swapIdx >= sorted.length) return;
-
-      const itemA = sorted[idx].eq;
-      const itemB = sorted[swapIdx].eq;
-      const tmpOrder = itemA.sortOrder;
-      itemA.sortOrder = itemB.sortOrder;
-      itemB.sortOrder = tmpOrder;
-      if (itemA.sortOrder === itemB.sortOrder) {
-        itemA.sortOrder += dir * 5;
-      }
-
-      trackDiff('equipment', 'upsert', itemA);
-      trackDiff('equipment', 'upsert', itemB);
-      scheduleDiffPush();
-      renderMasterView();
-    }
-
-    function renderMasterView() {
-      const container = document.getElementById('staffTabContent');
-      const q = normalizeText(state.masterSearch).toLowerCase();
-      const categories = ['ALL', ...getAllCategories()];
-
-      const catOptions = categories
-        .map(
-          (c) =>
-            `<option value="${escapeHtml(c)}" ${state.masterCategory === c ? 'selected' : ''}>${
-              c === 'ALL' ? 'すべてのカテゴリ' : escapeHtml(c)
-            }</option>`
-        )
-        .join('');
-
-      const list = getSortedEquipments().filter(({ eq }) => {
-        if (state.masterCategory !== 'ALL' && eq.category !== state.masterCategory) return false;
-        if (!q) return true;
-        return (
-          eq.id.toLowerCase().includes(q) ||
-          eq.name.toLowerCase().includes(q) ||
-          eq.model.toLowerCase().includes(q) ||
-          eq.category.toLowerCase().includes(q) ||
-          eq.note.toLowerCase().includes(q)
-        );
-      });
-
-      const tableHtml =
-        list.length === 0
-          ? `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-bold text-slate-400">登録されている機材がありません。「＋ 新規機材登録」または「シート・GAS設定」から同期してください。</div>`
-          : `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-              <div class="sm:hidden px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 text-right">
-                ← 横にスクロールできます →
-              </div>
-              <div class="overflow-x-auto custom-scroll">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-extrabold">
-                      <th class="py-3 px-3">順序</th>
-                      <th class="py-3 px-3.5">管理番号</th>
-                      <th class="py-3 px-3.5">機材名 / 型番</th>
-                      <th class="py-3 px-3.5">カテゴリ</th>
-                      <th class="py-3 px-3.5">数量</th>
-                      <th class="py-3 px-3.5">ステータス</th>
-                      <th class="py-3 px-3.5">備考・付属品</th>
-                      <th class="py-3 px-3.5 text-right">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${list
-                      .map(({ eq, key }, idx) => {
-                        const stBadge =
-                          eq.status === '利用可能'
-                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">利用可能</span>`
-                            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">${escapeHtml(eq.status)}</span>`;
-
-                        return `
-                          <tr class="hover:bg-slate-50/70">
-                            <td class="py-3 px-3 whitespace-nowrap">
-                              <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="moveEquipmentOrder('${escapeJsAttr(key)}', -1)"
-                                class="min-w-[30px] min-h-[30px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">↑</button>
-                              <button type="button" ${idx === list.length - 1 ? 'disabled' : ''} onclick="moveEquipmentOrder('${escapeJsAttr(key)}', 1)"
-                                class="min-w-[30px] min-h-[30px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 font-bold">↓</button>
-                            </td>
-                            <td class="py-3 px-3.5 font-mono font-black text-indigo-700 whitespace-nowrap">${escapeHtml(eq.id)}</td>
-                            <td class="py-3 px-3.5">
-                              <div class="font-extrabold text-slate-900">${escapeHtml(eq.name)}</div>
-                              ${eq.model ? `<div class="text-[11px] text-slate-500">${escapeHtml(eq.model)}</div>` : ''}
-                            </td>
-                            <td class="py-3 px-3.5 whitespace-nowrap">
-                              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">${escapeHtml(eq.category)}</span>
-                            </td>
-                            <td class="py-3 px-3.5 font-extrabold text-slate-800">${eq.totalQuantity}</td>
-                            <td class="py-3 px-3.5 whitespace-nowrap">${stBadge}</td>
-                            <td class="py-3 px-3.5 text-slate-600 max-w-xs truncate">${escapeHtml(eq.note || '-')}</td>
-                            <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1">
-                              <button type="button" onclick="openEquipmentModal('${escapeJsAttr(key)}')"
-                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">編集</button>
-                              <button type="button" onclick="deleteEquipmentMasterItem('${escapeJsAttr(key)}')"
-                                class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600">削除</button>
-                            </td>
-                          </tr>
-                        `;
-                      })
-                      .join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>`;
-
-      container.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
-          <button type="button" onclick="openEquipmentModal('')"
-            class="px-4 py-2.5 sm:py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
-            ＋ 新規機材登録
-          </button>
-          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <select onchange="state.masterCategory=this.value;renderMasterView()"
-              class="h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-              ${catOptions}
-            </select>
-            <input type="text" id="masterSearchInput" value="${escapeHtml(state.masterSearch)}"
-              oninput="state.masterSearch=this.value;handleSearchInputWithIme('masterSearchInput', () => renderWithFocusPreserved(renderMasterView))"
-              placeholder="管理番号・機材名・型番で検索..."
-              class="flex-1 sm:w-56 h-10 sm:h-9 px-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-        ${tableHtml}
-      `;
-    }
-
     // =========================================================================
-    // 17. 新規貸出登録モーダル・期間編集・レコード削除（職員用）
+    // 17. 新規貸出 / 予約モーダル（職員直接入力）
     // =========================================================================
-    let nrSelectedMap = new Map();
+    let nrSelectedMap = {};
 
     function openNewRentalModal() {
-      nrSelectedMap = new Map();
+      nrSelectedMap = {};
       const base = new Date();
       base.setMinutes(0, 0, 0);
-      const due = new Date(base.getTime() + 24 * 60 * 60 * 1000);
-
+      const end = new Date(base.getTime() + 24 * 60 * 60 * 1000);
       document.getElementById('nrBorrower').value = '';
       document.getElementById('nrNote').value = '';
-      document.getElementById('nrStartDate').value = formatDateTimeIsoLocal(base);
-      document.getElementById('nrDueDate').value = formatDateTimeIsoLocal(due);
       document.getElementById('nrEqSearch').value = '';
-
+      document.getElementById('nrStartDate').value = formatDateTimeIsoLocal(base);
+      document.getElementById('nrDueDate').value = formatDateTimeIsoLocal(end);
       refreshNewRentalEquipmentList();
       document.getElementById('newRentalModal').classList.remove('hidden');
       updateBodyScrollLock();
@@ -5377,13 +5559,33 @@
       updateBodyScrollLock();
     }
 
+    function toggleNewRentalQty(eqKey, delta) {
+      const startDate = document.getElementById('nrStartDate').value;
+      const dueDate = document.getElementById('nrDueDate').value;
+      const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
+      if (!eq) return;
+      const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
+      const cur = Number(nrSelectedMap[eqKey] || 0);
+      const next = cur + delta;
+      if (next <= 0) {
+        delete nrSelectedMap[eqKey];
+      } else if (next > info.availableQty) {
+        showToast(`この期間の残り空き数量（${info.availableQty}）を超えています`, 'warning');
+        return;
+      } else {
+        nrSelectedMap[eqKey] = next;
+      }
+      refreshNewRentalEquipmentList();
+    }
+
     function refreshNewRentalEquipmentList() {
+      const listEl = document.getElementById('nrEquipmentList');
+      const countEl = document.getElementById('nrSelectedCount');
       const startDate = document.getElementById('nrStartDate').value;
       const dueDate = document.getElementById('nrDueDate').value;
       const q = normalizeText(document.getElementById('nrEqSearch').value).toLowerCase();
-      const listEl = document.getElementById('nrEquipmentList');
 
-      const sorted = getSortedEquipments().filter(({ eq }) => {
+      const items = getSortedEquipments().filter(({ eq }) => {
         if (!q) return true;
         return (
           eq.id.toLowerCase().includes(q) ||
@@ -5393,80 +5595,50 @@
         );
       });
 
-      if (sorted.length === 0) {
-        listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 font-bold">対象の機材がありません</div>';
-        updateNrSelectedCount();
-        return;
-      }
+      listEl.innerHTML =
+        items.length === 0
+          ? `<div class="p-6 text-center text-xs text-slate-400 font-bold">選択できる機材がありません</div>`
+          : items
+              .map(({ eq, key }) => {
+                const isBulk = isBulkManagedId(eq.id);
+                const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
+                const selectedQty = Number(nrSelectedMap[key] || 0);
+                const disabled = info.availableQty <= 0 && selectedQty === 0;
+                return `
+                  <div class="p-2.5 flex items-center justify-between gap-2 ${
+                    disabled ? 'bg-slate-50 opacity-60' : 'hover:bg-slate-50'
+                  }">
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-slate-900 truncate">
+                        ${
+                          isBulk
+                            ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-extrabold mr-1.5">数量管理</span>`
+                            : `<span class="font-mono text-indigo-700 mr-1.5">${escapeHtml(eq.id)}</span>`
+                        }
+                        ${escapeHtml(eq.name)} ${eq.model ? `(${escapeHtml(eq.model)})` : ''}
+                      </div>
+                      <div class="text-[11px] text-slate-500">
+                        カテゴリ: ${escapeHtml(eq.category)} ／ 空き数量:
+                        <strong class="${info.availableQty > 0 ? 'text-emerald-600' : 'text-rose-600'}">${info.availableQty}</strong> / 保有 ${eq.totalQuantity}
+                        ${info.reason ? `<span class="text-rose-600 ml-1">(${escapeHtml(info.reason)})</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" ${selectedQty <= 0 ? 'disabled' : ''}
+                        onclick="toggleNewRentalQty('${escapeJsAttr(key)}', -1)"
+                        class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg font-black text-sm sm:text-xs bg-slate-200 hover:bg-slate-300 disabled:opacity-40">−</button>
+                      <span class="w-6 text-center font-extrabold text-xs">${selectedQty}</span>
+                      <button type="button" ${selectedQty >= info.availableQty ? 'disabled' : ''}
+                        onclick="toggleNewRentalQty('${escapeJsAttr(key)}', 1)"
+                        class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg font-black text-sm sm:text-xs bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40">＋</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
 
-      listEl.innerHTML = sorted
-        .map(({ eq, key }) => {
-          const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
-          const curQty = nrSelectedMap.get(key) || 0;
-          if (curQty > info.availableQty) {
-            if (info.availableQty > 0) nrSelectedMap.set(key, info.availableQty);
-            else nrSelectedMap.delete(key);
-          }
-          const finalQty = nrSelectedMap.get(key) || 0;
-
-          return `
-            <div class="p-3 flex items-center justify-between gap-2 ${
-              info.availableQty <= 0 && finalQty === 0 ? 'bg-slate-50 opacity-60' : 'hover:bg-slate-50'
-            }">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-xs font-black text-indigo-700">${escapeHtml(eq.id)}</span>
-                  <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(eq.name)}</span>
-                </div>
-                <div class="text-[11px] text-slate-500">
-                  ${eq.model ? `${escapeHtml(eq.model)} ／ ` : ''}空き: <strong class="${
-            info.availableQty > 0 ? 'text-emerald-600' : 'text-rose-600'
-          }">${info.availableQty}</strong> / ${eq.totalQuantity}
-                  ${info.reason ? `<span class="ml-1 text-rose-500">(${escapeHtml(info.reason)})</span>` : ''}
-                </div>
-              </div>
-              <div class="shrink-0">
-                ${
-                  info.availableQty > 0
-                    ? `<div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden">
-                        <button type="button" onclick="adjustNrItemQty('${escapeJsAttr(key)}', -1)"
-                          class="min-w-[34px] min-h-[34px] px-2.5 py-1 font-black text-slate-700 hover:bg-slate-100">−</button>
-                        <span class="px-2.5 font-extrabold text-xs text-indigo-700">${finalQty}</span>
-                        <button type="button" ${finalQty >= info.availableQty ? 'disabled' : ''}
-                          onclick="adjustNrItemQty('${escapeJsAttr(key)}', 1)"
-                          class="min-w-[34px] min-h-[34px] px-2.5 py-1 font-black text-slate-700 hover:bg-slate-100 disabled:opacity-30">＋</button>
-                      </div>`
-                    : `<span class="px-2 py-1 rounded text-[11px] font-bold bg-slate-200 text-slate-500">貸出不可</span>`
-                }
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      updateNrSelectedCount();
-    }
-
-    function adjustNrItemQty(eqKey, delta) {
-      const startDate = document.getElementById('nrStartDate').value;
-      const dueDate = document.getElementById('nrDueDate').value;
-      const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
-      if (!eq) return;
-      const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
-      const cur = nrSelectedMap.get(eqKey) || 0;
-      const next = cur + delta;
-      if (next <= 0) {
-        nrSelectedMap.delete(eqKey);
-      } else if (next <= info.availableQty) {
-        nrSelectedMap.set(eqKey, next);
-      }
-      refreshNewRentalEquipmentList();
-    }
-
-    function updateNrSelectedCount() {
-      let total = 0;
-      nrSelectedMap.forEach((qty) => (total += qty));
-      document.getElementById('nrSelectedCount').textContent = `選択中: ${total} 点`;
+      const totalQty = Object.values(nrSelectedMap).reduce((s, n) => s + Number(n || 0), 0);
+      countEl.textContent = `選択中: ${totalQty} 点`;
     }
 
     function submitNewRental() {
@@ -5476,42 +5648,53 @@
       const dueDate = document.getElementById('nrDueDate').value;
 
       if (!borrower) {
-        showToast('貸出人（学籍番号・氏名など）を入力してください', 'error');
+        showToast('貸出人を入力してください', 'error');
+        return;
+      }
+      if (!startDate || !dueDate) {
+        showToast('貸出開始日時と返却予定日時を入力してください', 'error');
         return;
       }
       const sDt = parseDateTime(startDate);
       const dDt = parseDateTime(dueDate);
       if (!sDt || !dDt || dDt.getTime() <= sDt.getTime()) {
-        showToast('返却予定日時は貸出開始日時より後を指定してください', 'error');
+        showToast('返却予定日時は貸出開始日時より後にしてください', 'error');
         return;
       }
-      if (nrSelectedMap.size === 0) {
+
+      const entries = Object.entries(nrSelectedMap).filter(([, qty]) => Number(qty) > 0);
+      if (entries.length === 0) {
         showToast('貸出機材を1点以上選択してください', 'error');
         return;
       }
 
-      nrSelectedMap.forEach((qty, eqKey) => {
+      for (const [eqKey, qty] of entries) {
         const eq = state.equipments.find((e) => getEquipmentKey(e) === eqKey);
-        if (!eq) return;
+        if (!eq) continue;
+        const info = getUnitBookedInfoForPeriod(eq, startDate, dueDate);
+        if (Number(qty) > info.availableQty) {
+          showToast(`「${eq.id} ${eq.name}」の空き数量が不足しています（空き: ${info.availableQty}）`, 'error');
+          return;
+        }
         const rec = normalizeRentalRecord({
           syncId: generateId('RNT'),
           status: 'active',
           equipmentId: eq.id,
           equipmentName: eq.name,
           equipmentModel: eq.model,
-          quantity: qty,
+          quantity: Number(qty),
           borrower,
           startDate,
           dueDate,
           returnedDate: '',
           note,
           preRegId: '',
-          checkoutConfirmed: true,
+          checkoutConfirmed: false,
           checkedIn: false,
         });
-        state.rentals.unshift(rec);
+        state.rentals.push(rec);
         trackDiff('rental', 'upsert', rec);
-      });
+      }
 
       scheduleDiffPush();
       closeNewRentalModal();
@@ -5519,126 +5702,53 @@
       showToast('新規貸出 / 予約を登録しました', 'success');
     }
 
-    function openEditPeriodModal(syncId) {
-      const r = state.rentals.find((x) => x.syncId === syncId);
-      if (!r) return;
-      document.getElementById('editPeriodSyncId').value = syncId;
-      document.getElementById('editPeriodTargetInfo').textContent = `${r.equipmentId} ${r.equipmentName}（貸出人: ${r.borrower}）`;
-      const sDt = parseDateTime(r.startDate);
-      const dDt = parseDateTime(r.dueDate);
-      document.getElementById('editPeriodStart').value = sDt ? formatDateTimeIsoLocal(sDt) : '';
-      document.getElementById('editPeriodDue').value = dDt ? formatDateTimeIsoLocal(dDt) : '';
-      document.getElementById('editPeriodModal').classList.remove('hidden');
-      updateBodyScrollLock();
-    }
-
-    function closeEditPeriodModal() {
-      document.getElementById('editPeriodModal').classList.add('hidden');
-      updateBodyScrollLock();
-    }
-
-    function saveEditedRentalPeriod() {
-      const syncId = document.getElementById('editPeriodSyncId').value;
-      const startVal = document.getElementById('editPeriodStart').value;
-      const dueVal = document.getElementById('editPeriodDue').value;
-      const sDt = parseDateTime(startVal);
-      const dDt = parseDateTime(dueVal);
-      if (!sDt || !dDt || dDt.getTime() <= sDt.getTime()) {
-        showToast('返却予定日時は貸出開始日時より後を指定してください', 'error');
-        return;
-      }
-
-      const r = state.rentals.find((x) => x.syncId === syncId);
-      if (!r) return;
-      r.startDate = startVal;
-      r.dueDate = dueVal;
-      trackDiff('rental', 'upsert', r);
-
-      if (r.preRegId) {
-        const pr = state.preRegistrations.find((p) => p.id === r.preRegId);
-        if (pr) {
-          pr.startDate = startVal;
-          pr.dueDate = dueVal;
-          trackDiff('preReg', 'upsert', pr);
-        }
-      }
-
-      scheduleDiffPush();
-      closeEditPeriodModal();
-      renderStaffView();
-      showToast('貸出・返却予定日時を更新しました', 'success');
-    }
-
-    function deleteSingleRentalRecord(syncId) {
-      const r = state.rentals.find((x) => x.syncId === syncId);
-      if (!r) return;
-      openCustomModal({
-        title: 'レコードの削除確認',
-        bodyHtml: `<p class="text-xs sm:text-sm text-slate-700"><strong>${escapeHtml(r.equipmentId)} ${escapeHtml(r.equipmentName)}</strong>（${escapeHtml(r.borrower)}）の記録を削除しますか？</p>`,
-        buttons: [
-          { label: 'キャンセル', className: 'bg-slate-200 text-slate-700', onClick: closeCustomModal },
-          {
-            label: '削除する',
-            className: 'bg-rose-600 hover:bg-rose-700 text-white',
-            onClick: () => {
-              state.rentals = state.rentals.filter((x) => x.syncId !== syncId);
-              delete state.historySelectedIds[syncId];
-              trackDiff('rental', 'delete', syncId);
-              if (r.preRegId) {
-                const pr = state.preRegistrations.find((p) => p.id === r.preRegId);
-                if (pr) {
-                  pr.assignedUnits = (pr.assignedUnits || []).filter((u) => u.syncId !== syncId);
-                  if (pr.assignedUnits.length === 0) {
-                    pr.status = 'pending';
-                  }
-                  trackDiff('preReg', 'upsert', pr);
-                }
-              }
-              scheduleDiffPush();
-              closeCustomModal();
-              renderStaffView();
-              showToast('記録を削除しました', 'info');
-            },
-          },
-        ],
-      });
-    }
-
     // =========================================================================
-    // 18. 起動・初期化（公開URLパラメータ対応 & 初期GAS同期）
+    // 18. 起動初期化処理（学生用公開URL時は職員切替ボタンを非表示）
     // =========================================================================
-    function applyUrlRoleConfiguration() {
+    window.addEventListener('DOMContentLoaded', async () => {
       const params = new URLSearchParams(window.location.search);
-      const roleParam = (params.get('role') || params.get('mode') || '').toLowerCase();
-      const isStaffUrl = roleParam === 'staff' || roleParam === 'admin';
-      const isPreviewEnv =
-        window.location.protocol === 'about:' ||
+      const roleParam = normalizeText(params.get('role')).toLowerCase();
+      const urlGas = normalizeText(params.get('gas'));
+
+      state.isStaffUrl = roleParam === 'staff';
+      state.isPreviewEnv =
+        window.self !== window.top ||
         window.location.protocol === 'blob:' ||
+        window.location.protocol === 'file:' ||
         window.location.hostname === 'localhost' ||
         window.location.hostname === '127.0.0.1';
 
-      state.isStaffUrl = isStaffUrl;
-      state.isPreviewEnv = isPreviewEnv;
+      loadLocalData();
 
-      const switchWrapper = document.getElementById('roleSwitchWrapper');
-      if (!isStaffUrl && !isPreviewEnv && switchWrapper) {
-        switchWrapper.classList.add('hidden');
+      if (urlGas) {
+        state.gasUrl = urlGas;
+        try {
+          localStorage.setItem(STORAGE_KEYS.GAS_URL, urlGas);
+        } catch (e) {}
       }
 
-      if (isStaffUrl) {
+      const switchWrapper = document.getElementById('roleSwitchWrapper');
+      if (switchWrapper) {
+        if (!state.isStaffUrl && !state.isPreviewEnv) {
+          switchWrapper.classList.add('hidden');
+        } else {
+          switchWrapper.classList.remove('hidden');
+        }
+      }
+
+      reconcileEquipmentIdsAndStatus(true);
+      updateSyncStatusBadge();
+
+      if (state.isStaffUrl) {
         switchRole('staff');
       } else {
         switchRole('student');
       }
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      loadLocalData();
-      reconcileEquipmentIdsAndStatus(false);
-      updateSyncStatusBadge();
-      applyUrlRoleConfiguration();
 
       if (state.gasUrl) {
+        if (getPendingDiffCount() > 0) {
+          await flushPendingDiffsToGas(true);
+        }
         await pullFromGasNow(true);
       }
     });
